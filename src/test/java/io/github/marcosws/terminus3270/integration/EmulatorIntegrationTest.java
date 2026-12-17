@@ -29,7 +29,7 @@ public class EmulatorIntegrationTest {
 	@BeforeAll
 	static void setUpFakeS3270() throws IOException {
 		
-		ConfigFakeS3270.configSetup();
+		ConfigFakeS3270.configSetup(EmulatorIntegrationTest.class);
 		
 	}
 	

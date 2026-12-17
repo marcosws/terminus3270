@@ -6,12 +6,11 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 
-import io.github.marcosws.terminus3270.integration.EmulatorIntegrationTest;
 
 public class ConfigFakeS3270 {
 	
 	
-	public static void configSetup() throws IOException {
+	public static <T> void configSetup(Class<T> clazz) throws IOException {
 		
 		// 1. Identificar o Sistema Operacional
         String osName = System.getProperty("os.name").toLowerCase();
@@ -35,7 +34,7 @@ public class ConfigFakeS3270 {
         File targetBinary = new File(tempDir, binaryFileName);
 
         // 3. Tentar carregar via ClassLoader (sem a barra inicial para compatibilidade com o Maven)
-        try (InputStream inputStream = EmulatorIntegrationTest.class.getClassLoader().getResourceAsStream(binarySubPath)) {
+        try (InputStream inputStream = clazz.getResourceAsStream(binarySubPath)) {
             if (inputStream != null) {
                 Files.copy(inputStream, targetBinary.toPath(), StandardCopyOption.REPLACE_EXISTING);
             } else {

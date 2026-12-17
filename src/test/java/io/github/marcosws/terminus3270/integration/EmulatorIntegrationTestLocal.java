@@ -19,7 +19,7 @@ public class EmulatorIntegrationTestLocal {
 	
 	public static void main(String[] args) throws IOException {
 		
-		ConfigFakeS3270.configSetup();
+		ConfigFakeS3270.configSetup(EmulatorIntegrationTestLocal.class);
 		
 		String path = System.getProperty("s3270.path");
 		session = new S3270Session(List.of(path), Map.of());
