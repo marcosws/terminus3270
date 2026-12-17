@@ -20,6 +20,7 @@ import io.github.marcosws.terminus3270.S3270Session;
 import io.github.marcosws.terminus3270.enums.PFKey;
 import io.github.marcosws.terminus3270.integration.utils.ConfigFakeS3270;
 
+@DisplayName("Emulator Integration Tests")
 public class EmulatorIntegrationTest {
 	
 	private S3270Session session;

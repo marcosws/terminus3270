@@ -3,9 +3,6 @@ package io.github.marcosws.terminus3270;
 import java.io.IOException;
 import java.util.Optional;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import io.github.marcosws.terminus3270.components.CursorPosition;
 import io.github.marcosws.terminus3270.components.ScreenContent;
 import io.github.marcosws.terminus3270.enums.EmulatorMode;
@@ -14,6 +11,8 @@ import io.github.marcosws.terminus3270.enums.PFKey;
 import io.github.marcosws.terminus3270.enums.WaitType;
 import io.github.marcosws.terminus3270.exceptions.S3270EmulatorException;
 import io.github.marcosws.terminus3270.interfaces.IControlListener;
+import io.github.marcosws.terminus3270.logger.NoOpTerminusLogger;
+import io.github.marcosws.terminus3270.logger.TerminusLogger;
 import io.github.marcosws.terminus3270.viewer.ManagerViewerContent;
 
 /**
@@ -26,25 +25,34 @@ import io.github.marcosws.terminus3270.viewer.ManagerViewerContent;
  * @version 1.0.0
  * @since 2026-04
  */
-public class S3270Emulator extends ManagerViewerContent implements IControlListener{
+public class S3270Emulator extends ManagerViewerContent implements IControlListener {
 	
-	private static final Logger logger = LoggerFactory.getLogger(S3270Emulator.class);
+    private final TerminusLogger logger;
 	
 	private S3270Session session;
 
 	public S3270Emulator(S3270Session session) {
-		super(EmulatorMode.HEADLESS_MODE);
+		super(EmulatorMode.HEADLESS_MODE, session.getLogger());
+		this.logger = resolveLogger(session);
 		logger.info("Initializing S3270Emulator with provided session");
 		this.session = session;
 		this.session.addCloseListener(this);
 	}
 	
 	public S3270Emulator(S3270Session session, EmulatorMode emulatorMode) {
-		super(emulatorMode);
+		super(emulatorMode, resolveLogger(session));
+		this.logger = session.getLogger();
 		logger.info("Initializing S3270Emulator with provided session, Emulator Mode: {}", emulatorMode.name());
 		this.session = session;
 		this.session.addCloseListener(this);
 		this.showViewer();
+	}
+	
+	private static TerminusLogger resolveLogger(S3270Session session) {
+	    if (session == null || session.getLogger() == null) {
+	        return NoOpTerminusLogger.INSTANCE;
+	    }
+	    return session.getLogger();
 	}
 	
 	public S3270Session getSession() {

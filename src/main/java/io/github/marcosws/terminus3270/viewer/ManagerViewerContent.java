@@ -1,17 +1,16 @@
 package io.github.marcosws.terminus3270.viewer;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import io.github.marcosws.terminus3270.components.ScreenContent;
 import io.github.marcosws.terminus3270.enums.EmulatorMode;
 import io.github.marcosws.terminus3270.exceptions.SessionAbortedException;
 import io.github.marcosws.terminus3270.interfaces.IScreenContent;
+import io.github.marcosws.terminus3270.logger.NoOpTerminusLogger;
+import io.github.marcosws.terminus3270.logger.TerminusLogger;
 import io.github.marcosws.terminus3270.viewer.ui.UIComponents;
 
 public abstract class ManagerViewerContent extends UIComponents implements IScreenContent {
 	
-	private static final Logger logger = LoggerFactory.getLogger(ManagerViewerContent.class);
+	private final TerminusLogger logger;
 	private final Object pauseLock = new Object();
 	private TerminalViewer terminalViewer;
 	private EmulatorMode emulatorMode;
@@ -24,8 +23,9 @@ public abstract class ManagerViewerContent extends UIComponents implements IScre
 		return emulatorMode;
 	}
 
-	public ManagerViewerContent(EmulatorMode mode) {
+	public ManagerViewerContent(EmulatorMode mode, TerminusLogger logger) {
 		this.emulatorMode = mode;
+		this.logger = (logger != null) ? logger : NoOpTerminusLogger.INSTANCE;
 	}
 	
 	protected void showViewer() {

@@ -1,4 +1,4 @@
-package io.github.marcosws.terminus3270.integration;
+package io.github.marcosws.terminus3270.local;
 
 import java.io.IOException;
 import java.util.List;
