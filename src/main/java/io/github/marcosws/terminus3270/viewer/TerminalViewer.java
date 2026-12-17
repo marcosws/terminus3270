@@ -161,8 +161,8 @@ public class TerminalViewer extends UIComponents implements ActionListener {
         frame.pack();
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocationRelativeTo(null);
-        frame.setSize(880, 720);
-        frame.setMinimumSize(new Dimension(800, 600));
+        frame.setSize(720, 700);
+        frame.setMinimumSize(new Dimension(700, 600));
         frame.setResizable(true);
         
     }

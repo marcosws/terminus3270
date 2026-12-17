@@ -456,7 +456,7 @@ public class CommandsDialog extends UIComponents implements ActionListener {
                 actionLogPanel.recordAction("Get Position", "field='" + field + "'; startPosition='row=" + rowValue + ", col=" + colValue + "'; text='" + normalized + "'; size=" + fieldSize);
                 actionScriptPanel.recordScript("Optional<CursorPosition> posOpt = emulator.getPositionStartField(getScreen(), \"{1}\");\n".replace("{1}", field)
                 		+ "if (posOpt.isEmpty()) {\n"
-                		+ "    throw new S3270EmulatorException(\"Field '\" + fieldLabel + \"' not found in screen.\");\n"
+                		+ "    throw new S3270EmulatorException(\"Field not found in screen.\");\n"
                 		+ "}\n"
                 		+ "CursorPosition pos = posOpt.get();","Get Position Start Field");
             } catch (Exception ex) {
@@ -560,7 +560,7 @@ public class CommandsDialog extends UIComponents implements ActionListener {
                         "field='" + field + "'; position='row=" + rowValue + ", col=" + colValue + "'");
                 actionScriptPanel.recordScript("Optional<CursorPosition> posOpt = emulator.getPositionField(getScreen(), \"{1}\");\n".replace("{1}", field)
                 		+ "if (posOpt.isEmpty()) {\n"
-                		+ "    throw new S3270EmulatorException(\"Field '\" + fieldLabel + \"' not found in screen.\");\n"
+                		+ "    throw new S3270EmulatorException(\"Field not found in screen.\");\n"
                 		+ "}\n"
                 		+ "CursorPosition pos = posOpt.get();","");
             } catch (Exception ex) {
@@ -581,7 +581,7 @@ public class CommandsDialog extends UIComponents implements ActionListener {
                 statusBar.setStatus("Text sent at Row: " + row + "  Col: " + col);
                 actionLogPanel.recordAction("Send Text By Position",
                         "row=" + row + "; col=" + col + "; text='" + textToSend + "'; result='sent'");
-                actionScriptPanel.recordScript("emulator.moveAndSendString(" + row + "," + col + "," + textToSend + ");",
+                actionScriptPanel.recordScript("emulator.moveAndSendString(" + row + "," + col + ", \"" + textToSend + "\");",
                 		"Send Text By Position row=" + row + "; col=" + col + "; text='" + textToSend + "'");
             } catch (Exception ex) {
             	statusBar.setStatus("Error: " + ex.getMessage());
