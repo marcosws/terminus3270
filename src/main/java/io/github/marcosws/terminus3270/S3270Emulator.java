@@ -575,6 +575,56 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 		this.updateScreenViewer();
 		return command;
 	}
+	
+	/**
+	* up()
+	* @return The response from s3270 for the Up command
+	* @throws IOException if an I/O error occurs while sending commands or reading responses
+	*/
+	public String up() {
+		logger.info("Pressing the Backspace key using Up()");
+		String command = session.sendCommand("Up()");
+		this.updateScreenViewer();
+		return command;
+	}
+	
+	
+	/**
+	* down()
+	* @return The response from s3270 for the Down command
+	* @throws IOException if an I/O error occurs while sending commands or reading responses
+	*/
+	public String down() {
+		logger.info("Pressing the Backspace key using Down()");
+		String command = session.sendCommand("Down()");
+		this.updateScreenViewer();
+		return command;
+	}
+	
+	/**
+	* left()
+	* @return The response from s3270 for the Up command
+	* @throws IOException if an I/O error occurs while sending commands or reading responses
+	*/
+	public String left() {
+		logger.info("Pressing the Backspace key using Left()");
+		String command = session.sendCommand("Left()");
+		this.updateScreenViewer();
+		return command;
+	}
+	
+	/**
+	* right()
+	* @return The response from s3270 for the Right command
+	* @throws IOException if an I/O error occurs while sending commands or reading responses
+	*/
+	public String right() {
+		logger.info("Pressing the Backspace key using Right()");
+		String command = session.sendCommand("Right()");
+		this.updateScreenViewer();
+		return command;
+	}
+	
 		
 	/**
 	 * Sleep(millis) introduces a delay in the execution of the program for a specified number of milliseconds. It uses Thread.sleep() to pause the current thread and handles InterruptedException by re-interrupting the thread and printing the stack trace. This method is useful for adding fixed delays between actions in terminal automation scripts, especially when waiting for certain conditions to be met on the screen.
@@ -733,6 +783,20 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 
 		return getText(new CursorPosition(newRow, newCol), sizeText);
 	}
+	
+	
+	/**
+	* sendCommand(String command)
+	* @return The response from s3270 for the Right command
+	* @throws IOException if an I/O error occurs while sending commands or reading responses
+	*/
+	public String sendCommand(String command) {
+		logger.info("Send command: {}", command);
+		String commandResult = session.sendCommand(command);
+		this.updateScreenViewer();
+		return commandResult;
+	}
+	
 
 	@Override
 	public ScreenContent getScreenContent() {
