@@ -15,12 +15,10 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import io.github.marcosws.terminus3270.exceptions.S3270SessionException;
 import io.github.marcosws.terminus3270.interfaces.IControlListener;
+import io.github.marcosws.terminus3270.logger.NoOpTerminusLogger;
+import io.github.marcosws.terminus3270.logger.TerminusLogger;
 
 
 /**
@@ -35,34 +33,44 @@ import io.github.marcosws.terminus3270.interfaces.IControlListener;
  */
 public class S3270Session implements AutoCloseable {
 	
-	private static final Logger logger = LoggerFactory.getLogger(S3270Session.class);
 	
     private final List<String> command;
     private final Map<String, String> environment;
+    private final TerminusLogger logger;
 	
 	private Process process;
 	private BufferedWriter writer;
 	private BufferedReader reader;
 	private ExecutorService executor;
 	
-	
     private List<IControlListener> listeners = new ArrayList<>();
+    
+    
+    public TerminusLogger getLogger() {
+		return this.logger;
+	}
 
-    public void addCloseListener(IControlListener listener) {
+	public void addCloseListener(IControlListener listener) {
     	listeners.add(listener);
     }
     
 	public S3270Session() {
-		this(List.of("s3270"), Map.of());
-		logger.info("Initializing s3270 session");
-        executor = Executors.newSingleThreadExecutor();
+		this(List.of("s3270"), Map.of(), NoOpTerminusLogger.INSTANCE); 
 	}
 	
+	public S3270Session(TerminusLogger logger) {
+		this(List.of("s3270"), Map.of(), logger);
+	}
 	
 	public S3270Session(List<String> command, Map<String, String> environment) {
+		this(command, environment, NoOpTerminusLogger.INSTANCE);
+	}
+	
+	public S3270Session(List<String> command, Map<String, String> environment, TerminusLogger logger) {
         this.command = List.copyOf(command);
         this.environment = Map.copyOf(environment);
-		logger.info("Initializing s3270 session");
+        this.logger = (logger != null) ? logger : NoOpTerminusLogger.INSTANCE;
+		this.logger.info("Initializing s3270 session");
         executor = Executors.newSingleThreadExecutor();
 	}
 	
