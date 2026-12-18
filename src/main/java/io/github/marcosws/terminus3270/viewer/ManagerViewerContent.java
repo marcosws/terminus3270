@@ -19,6 +19,11 @@ public abstract class ManagerViewerContent extends UIComponents implements IScre
 	
 
 	
+	/**
+	 * Returns the {@link EmulatorMode} configured for this emulator instance.
+	 *
+	 * @return the active {@link EmulatorMode}
+	 */
 	public EmulatorMode getEmulatorMode() {
 		return emulatorMode;
 	}

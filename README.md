@@ -1,167 +1,237 @@
 # Terminus 3270
 
-A Java library for automating and interacting with 3270 terminals, using high-level commands to simplify testing and integration with legacy systems.
+A Java library for automating and interacting with IBM 3270 terminals via `s3270` (`x3270`), using high-level commands to simplify testing and integration with mainframe and legacy systems.
 
 ## Overview
 
-The **terminus3270** project provides an object-oriented API for controlling 3270 sessions, encapsulating common commands such as navigation, field entry, screen reading, waiting for events, and handling special keys.
+**terminus3270** provides an object-oriented Java API for controlling 3270 terminal sessions, encapsulating common operations such as screen reading, field detection by label, text entry, cursor navigation, special keys, waiting for terminal events, and an optional Swing-based interactive viewer.
 
-The main class is `S3270Emulator`, which uses an instance of `S3270Session` to communicate with the terminal.
+The two core classes are:
+- **`S3270Session`** — manages the underlying `s3270` process, I/O streams, command timeouts, and logging.
+- **`S3270Emulator`** — provides the high-level automation API on top of `S3270Session` and optionally launches the interactive Terminal Viewer.
 
 ## Version
 
- - 1.0.2
+- **1.0.2**
+
+## Maven Dependency
+
+```xml
+<dependency>
+    <groupId>io.github.marcosws</groupId>
+    <artifactId>terminus3270</artifactId>
+    <version>1.0.2</version>
+</dependency>
+```
 
 ## Key Features
 
-- Retrieve the screen in ASCII format
-- Find fields by label and send text to them
-- Move the cursor
-- Press special keys (Enter, PF, PA, Tab, etc.)
-- Wait for events or specific text to appear on the screen
-- Extract text from specific positions or fields
+- Retrieve the terminal screen in ASCII format (`asciiScreen()`, `getScreen()`)
+- Locate labels and field positions (`getPositionField()`, `getPositionStartField()`)
+- Send text by label, label with row/column offsets, exact coordinates, or current cursor position
+- Navigate the cursor (`up()`, `down()`, `left()`, `right()`, `tab()`, `home()`, `moveCursor()`)
+- Press 3270 keys (`enter()`, `PF1`–`PF24`, `PA1`–`PA3`, `clear()`, `reset()`, `deleteField()`, `eraseEOF()`, `eraseInput()`, `backspace()`)
+- Send raw `s3270` commands directly (`sendCommand()`)
+- Wait for terminal states (`WaitType`) or screen text (`waitForText()`)
+- Extract text from positions or relative to field labels (after, before, above, or below)
+- Inspect and record automation interactively in `EmulatorMode.VIEWER_MODE`
+- Plug in any logging framework through the agnostic `TerminusLogger` interface
 
 ## Usage Example
 
-The following example demonstrates how to use the `terminus3270` library to interact with a 3270 terminal:
-
 ```java
-import com.github.marcosws.terminus3270.S3270Emulator;
-import com.github.marcosws.terminus3270.exceptions.S3270SessionException;
+import io.github.marcosws.terminus3270.S3270Emulator;
+import io.github.marcosws.terminus3270.S3270Session;
+import io.github.marcosws.terminus3270.exceptions.S3270EmulatorException;
+import io.github.marcosws.terminus3270.exceptions.S3270SessionException;
 
 public class Main {
 
     public static void main(String[] args) {
-
-        try {
-
-            // Initialize the 3270 session
-            S3270Session session = new S3270Session();
+        try (S3270Session session = new S3270Session()) {
             S3270Emulator emulator = new S3270Emulator(session);
 
-            emulator.getSession().connect("fake", "23");
+            session.connect("host", "23");
 
             // Send text to a field identified by its label
-            emulator.sendTextByField("Username:", "admin");
+            emulator.sendTextByLabel("Username:", "admin");
 
             // Press Enter
             emulator.enter();
 
-            // Wait until text appears on the screen
-            if (emulator.waitForText("Welcome", 5000)) {
-                System.out.println("Login successful!");
-            } else {
-                System.out.println("Login failed.");
-            }
+            // Wait until text appears on the screen (timeout in ms)
+            emulator.waitForText("Welcome", 5000);
+            System.out.println("Login successful!");
 
-            // Disconnect from the 3270 session
-            emulator.disconnect();
-
-        } catch (S3270SessionException e) {
-
+            session.disconnect();
+        } catch (S3270SessionException | S3270EmulatorException e) {
             System.err.println("Error interacting with the 3270 terminal: " + e.getMessage());
-
         }
     }
 }
 ```
 
-## Terminal Viewer
+## Extensible Logging (`TerminusLogger`)
 
-Open the interactive screen viewer by creating the emulator in `VIEWER_MODE`:
+`terminus3270` has no mandatory logging framework dependency. By default, `S3270Session` uses `NoOpTerminusLogger` (no output). To integrate SLF4J, Log4j2, `java.util.logging`, or a custom logger, implement `TerminusLogger` and pass it to `S3270Session`:
+
+```java
+import io.github.marcosws.terminus3270.S3270Emulator;
+import io.github.marcosws.terminus3270.S3270Session;
+import io.github.marcosws.terminus3270.logger.TerminusLogger;
+
+TerminusLogger logger = new MyTerminusLogger(); // custom TerminusLogger implementation
+S3270Session session = new S3270Session(logger);
+S3270Emulator emulator = new S3270Emulator(session);
+```
+
+You can also customize the `s3270` executable/arguments and environment variables:
+
+```java
+S3270Session session = new S3270Session(
+    List.of("/usr/bin/s3270", "-model", "3279-2"),
+    Map.of("TERM", "xterm"),
+    logger
+);
+```
+
+## Terminal Viewer (`VIEWER_MODE`)
+
+Open the interactive Swing viewer by passing `EmulatorMode.VIEWER_MODE` to `S3270Emulator`:
 
 ```java
 S3270Session session = new S3270Session();
 S3270Emulator emulator = new S3270Emulator(session, EmulatorMode.VIEWER_MODE);
-emulator.getSession().connect("host", "23");
+session.connect("host", "23");
 
-// ... script
+// ... automation steps
 
-// Pauses the script until the user clicks "Continue" in the TerminalViewer.
-emulator.pauseScript(); // It only works in EmulatorMode.VIEWER_MODE.
-
+// Pauses script execution until the user clicks "Continue" in the Terminal Viewer.
+// Works only in EmulatorMode.VIEWER_MODE (in HEADLESS_MODE it logs a warning and continues).
+emulator.pauseScript();
 ```
 
 ![Terminus 3270](./images/terminus3270.png "Terminus 3270")
 
+The Terminal Viewer includes:
+- **Framed Screen Panel with Row/Column Ruler** — displays the terminal screen with 1-based row numbers and a column ruler for locating coordinates quickly.
+- **Commands Window** — interactive panel for `Send Text` (Right/Left/Above/Below Field), `Send Text Only`, `Send Text By Position`, `Get Position` (start of text), `Get Position After` (input position after label), `Get Text`, `Get Text By Position`, and clipboard/selection helpers.
+- **Terminal Keys Window** — clickable buttons for **Navigation** (`Enter`, `Tab`, `Home`, `Backspace`, `Up`, `Down`, `Left`, `Right`), **Edit** (`Clear`, `Reset`, `Delete Field`, `Erase EOF`, `Erase Input`), **PF Keys** (`PF1`–`PF24`), and **PA Keys** (`PA1`–`PA3`).
+- **Log & Script Tabs** — records executed actions and automatically generates ready-to-use `emulator.*` Java statements.
+- **Continue & Abort Session** — resumes `pauseScript()` or aborts execution (closing the session and viewer and throwing `SessionAbortedException`).
 
-## Main Methods
+---
 
-### Session and Viewer
+## `S3270Emulator` API Reference
+
+### Constructors, Session, and Viewer Control
 
 | Method | Description |
 |---|---|
-| `S3270Emulator(S3270Session session)` | Creates an emulator in headless mode using the supplied session. |
-| `S3270Emulator(S3270Session session, EmulatorMode emulatorMode)` | Creates an emulator using the specified mode and opens the viewer. |
+| `S3270Emulator(S3270Session session)` | Creates an emulator in `EmulatorMode.HEADLESS_MODE` using the supplied session. |
+| `S3270Emulator(S3270Session session, EmulatorMode emulatorMode)` | Creates an emulator using the specified mode and opens the Terminal Viewer when `VIEWER_MODE` is selected. |
 | `getSession()` | Returns the current `S3270Session` instance. |
-| `pauseScript()` | Pauses script execution through the screen viewer, allowing the current terminal screen to be inspected. |
+| `getEmulatorMode()` | Returns the active `EmulatorMode` (`HEADLESS_MODE` or `VIEWER_MODE`). |
+| `pauseScript()` | Pauses script execution in `VIEWER_MODE` until the user clicks **Continue** (throws `SessionAbortedException` if aborted). |
+| `isAborted()` | Returns `true` if the user requested **Abort Session** from the Terminal Viewer. |
 | `getScreenContent()` | Returns the current screen content as a `ScreenContent` object. |
-| `onClose()` | Closes the viewer when the session is closed. |
+| `onClose()` | Close listener callback invoked when the session closes, shutting down the viewer. |
 
 ### Screen Reading and Field Detection
 
 | Method | Description |
 |---|---|
-| `asciiScreen()` | Requests the current screen in ASCII format, retrying up to 10 times when the response contains no usable screen content. |
-| `getScreen()` | Requests the current screen and returns it as a `ScreenContent` object. |
-| `getPositionField(String screen, String field)` | Finds a label in a screen string and returns the field position as an `Optional<CursorPosition>`. Rows and columns in the returned position are 1-based. |
-| `getPositionField(ScreenContent screen, String field)` | Finds a label in a `ScreenContent` object and returns the field position as an `Optional<CursorPosition>`. |
-| `getText(CursorPosition position, int sizeText)` | Extracts a specified number of characters from the screen, starting at the supplied position. |
-| `getTextFromField(String field, int sizeText)` | Finds a field by its label and extracts text starting at the calculated field position. |
-| `getTextBeforeField(String field, int sizeText)` | Extracts text positioned before a field identified by its label. |
-| `getTextBelowField(String field, int sizeText, int offsetRow)` | Extracts text below a field identified by its label, using the specified row offset. The method name is `getTextBottomField` in the current API. |
-| `getTextAboveField(String field, int sizeText, int offsetRow)` | Extracts text above a field identified by its label, using the specified row offset. |
+| `asciiScreen()` | Sends `Ascii()`, retrying up to 10 times (150 ms interval) until non-blank content is present, and returns the raw `s3270` response. |
+| `getScreen()` | Sends `Ascii()` without retrying, strips `data:` prefixes and trailing control lines, and returns a `ScreenContent` object. |
+| `getPositionField(String screen, String field)` | Finds a label in a screen string and returns the 1-based input position *after* the label as `Optional<CursorPosition>`. |
+| `getPositionField(ScreenContent screen, String field)` | Overload of `getPositionField` accepting a `ScreenContent` object. |
+| `getPositionStartField(String screen, String field)` | Finds text in a screen string and returns the 1-based position where the matched text *begins* as `Optional<CursorPosition>`. |
+| `getPositionStartField(ScreenContent screen, String field)` | Overload of `getPositionStartField` accepting a `ScreenContent` object. |
+| `getText(CursorPosition position, int sizeText)` | Extracts up to `sizeText` characters starting at the supplied 1-based `CursorPosition` (returns `""` if out of bounds or invalid). |
+| `getText(int row, int col, int sizeTest)` | Overload of `getText` accepting 1-based `row` and `col` integers. |
+| `getTextFromField(String field, int sizeText)` | Finds a field by its label and extracts text starting immediately after the label. |
+| `getTextBeforeField(String field, int sizeText)` | Extracts text located immediately before a field identified by its label. |
+| `getTextBelowField(String field, int sizeText, int offsetRow)` | Extracts text located `offsetRow` rows below a field identified by its label. |
+| `getTextAboveField(String field, int sizeText, int offsetRow)` | Extracts text located `offsetRow` rows above a field identified by its label. |
 
 ### Text Entry and Cursor Navigation
 
 | Method | Description |
 |---|---|
-| `sendTextByLabel(String field, String text)` | Finds a field by its label, moves the cursor to its calculated position, and sends the text. |
-| `sendTextByLabel(String field, String text, int offsetRow, int offsetCol)` | Finds a field by its label, applies row and column offsets, then sends the text at the resulting position. |
-| `moveAndSendString(int row, int col, String text)` | Moves the cursor to the specified position and sends text. |
-| `moveCursor(int row, int col)` | Moves the cursor to the specified row and column. |
-| `moveCursor(CursorPosition position)` | Moves the cursor to the row and column stored in a `CursorPosition` object. |
-| `sendString(String text)` | Sends text at the current cursor position. |
-| `tab()` | Moves the cursor to the next editable field. |
-| `home()` | Moves the cursor to the home position at the top-left of the screen. |
+| `sendTextByLabel(String label, String text)` | Finds a field by its label, moves the cursor to the position after the label, and sends the text. |
+| `sendTextByLabel(String label, String text, int offsetRow, int offsetCol)` | Finds a field by its label, applies row/column offsets, moves the cursor, and sends the text. |
+| `moveAndSendString(int row, int col, String text)` | Moves the cursor to the specified 1-based position and sends text. |
+| `moveCursor(int row, int col)` | Sends `MoveCursor(row,col)` to move the cursor to the specified row and column. |
+| `moveCursor(CursorPosition position)` | Sends `MoveCursor(row,col)` using the coordinates in a `CursorPosition` object. |
+| `sendString(String text)` | Sends text at the current cursor position via `String("...")`. |
+| `up()` | Moves the cursor one row up via `Up()`. |
+| `down()` | Moves the cursor one row down via `Down()`. |
+| `left()` | Moves the cursor one column left via `Left()`. |
+| `right()` | Moves the cursor one column right via `Right()`. |
+| `tab()` | Moves the cursor to the next editable field via `Tab()`. |
+| `home()` | Moves the cursor to the home position via `Home()`. |
 
-### Keyboard and Field Operations
+### Keyboard, Field Operations, and Raw Commands
 
 | Method | Description |
 |---|---|
-| `enter()` | Presses Enter. |
-| `pressPF(PFKey pfKey)` | Presses the PF key represented by the supplied `PFKey` enum value (PF1–PF24). |
-| `pressPA(PAKey paKey)` | Presses the PA key represented by the supplied `PAKey` enum value (PA1–PA3). |
-| `deleteField()` | Deletes the content of the field containing the cursor. |
-| `eraseEOF()` | Erases characters from the cursor position to the end of the line. |
-| `eraseInput()` | Erases input from the cursor position to the end of the field. |
-| `reset()` | Sends the terminal Reset command. |
-| `clear()` | Sends the Clear command to clear the terminal screen. |
-| `backspace()` | Sends the Backspace command. |
+| `enter()` | Sends `Enter`. |
+| `pressPF(PFKey pfKey)` | Presses the PF key represented by `PFKey` (`PF1`–`PF24`) via `PF(n)`. |
+| `pressPA(PAKey paKey)` | Presses the PA key represented by `PAKey` (`PA1`–`PA3`) via `PA(n)`. |
+| `deleteField()` | Deletes the content of the field containing the cursor via `DeleteField`. |
+| `eraseEOF()` | Erases characters from the cursor position to the end of the line/field via `EraseEOF`. |
+| `eraseInput()` | Erases unprotected input fields via `EraseInput`. |
+| `reset()` | Sends `Reset`. |
+| `clear()` | Sends `Clear()` to clear the terminal screen. |
+| `backspace()` | Sends `Backspace()`. |
+| `sendCommand(String command)` | Sends a raw `s3270` command directly through the session and updates the viewer. |
 
 ### Waiting and Timing
 
 | Method | Description |
 |---|---|
-| `waitFor(WaitType waitType)` | Waits for the specified terminal event, using a default timeout of 30 seconds. |
-| `waitFor(WaitType waitType, int seconds)` | Waits for the specified terminal event for up to the given number of seconds. |
-| `waitFor(WaitType waitType, long seconds)` | Overload that accepts the timeout in a `long` value. |
-| `waitSeconds(int seconds)` | Waits for the specified number of seconds. |
-| `waitSeconds(long seconds)` | Overload that accepts the duration in a `long` value. |
-| `waitForText(String text, int timeoutMillis)` | Repeatedly checks the screen until the specified text appears or the timeout is reached. Throws `S3270EmulatorException` on timeout. |
-| `sleep(int millis)` | Pauses the current thread for the specified number of milliseconds. If interrupted, restores the thread's interrupted status. |
+| `waitFor(WaitType waitType)` | Waits for the specified `WaitType` event (`UNLOCK`, `INPUT_FIELD`, `OUTPUT`, `T3270_MODE`, `NVT_MODE`, `DISCONNECT`) with a default 30-second timeout. |
+| `waitFor(WaitType waitType, int seconds)` | Waits for the specified `WaitType` event for up to `seconds` seconds. |
+| `waitFor(WaitType waitType, long seconds)` | Overload accepting a `long` timeout in seconds. |
+| `waitSeconds(int seconds)` | Waits for the specified number of seconds via `Wait(seconds,Seconds)`. |
+| `waitSeconds(long seconds)` | Overload accepting a `long` duration in seconds. |
+| `waitForText(String text, int timeoutMillis)` | Repeatedly polls the screen until `text` appears or `timeoutMillis` expires (throws `S3270EmulatorException` on timeout). |
+| `sleep(int millis)` | Pauses the current thread for `millis` milliseconds and restores the interrupted flag if interrupted. |
+
+---
+
+## `S3270Session` API Reference
+
+| Method | Description |
+|---|---|
+| `S3270Session()` | Creates a session using the default `s3270` command and `NoOpTerminusLogger`. |
+| `S3270Session(TerminusLogger logger)` | Creates a session using the default `s3270` command and a custom `TerminusLogger`. |
+| `S3270Session(List<String> command, Map<String, String> environment)` | Creates a session with a custom `s3270` command/arguments and environment variables. |
+| `S3270Session(List<String> command, Map<String, String> environment, TerminusLogger logger)` | Creates a session with custom command/arguments, environment variables, and logger. |
+| `connect(String host, String port)` | Starts the `s3270` process and connects to `host:port`. |
+| `disconnect()` | Sends `Disconnect` to close the host connection while keeping the session configurable. |
+| `quit()` | Sends `Quit` to `s3270` and closes the session resources. |
+| `close()` | Closes I/O streams, terminates the `s3270` process, notifies close listeners, and shuts down the executor (`AutoCloseable`). |
+| `isConnected()` | Queries `ConnectionState` and returns `true` when `connected-3270` is reported. |
+| `checkSession()` | Verifies that the process and I/O streams are initialized; throws `S3270SessionException` otherwise. |
+| `sendCommand(String command)` | Sends a command synchronously and waits for `ok` or `error`. |
+| `sendCommand(String command, int timeoutMillis)` | Sends a command with a timeout in milliseconds; closes the session and throws `S3270SessionException` on timeout. |
+| `getLogger()` | Returns the configured `TerminusLogger`. |
+| `addCloseListener(IControlListener listener)` | Registers a listener notified when `close()` finishes. |
 
 ## Exception Handling
 
-The library throws the custom `S3270EmulatorException` exception for session-related errors, such as failing to find fields or timing out while waiting for text.
-
-Example:
+- **`S3270SessionException`** — thrown on `s3270` process startup errors, uninitialized sessions, command errors, or timeouts.
+- **`S3270EmulatorException`** — thrown on high-level automation failures, such as missing field labels or `waitForText` timeouts.
+- **`SessionAbortedException`** (extends `S3270EmulatorException`) — thrown when the user clicks **Abort Session** in the Terminal Viewer while paused or running.
 
 ```java
 try {
     emulator.waitForText("Login successful", 3000);
+} catch (SessionAbortedException e) {
+    // User aborted the session from the Terminal Viewer
 } catch (S3270EmulatorException e) {
-    // Log and handle the exception
+    // Field not found or waitForText timed out
 }
 ```
 
@@ -169,7 +239,7 @@ try {
 
 `terminus3270` uses [s3270](https://github.com/pmattes/x3270), a scripting-oriented IBM 3270 terminal emulator from the x3270 project.
 
-The s3270 executable is **not bundled or distributed** with `terminus3270`. Users are responsible for obtaining, installing, and configuring a compatible version for their operating system.
+The `s3270` executable is **not bundled or distributed** with `terminus3270`. Users are responsible for obtaining, installing, and configuring a compatible version for their operating system.
 
 - **Project:** https://github.com/pmattes/x3270
 - **Documentation:** https://x3270.miraheze.org/wiki/Main_Page
@@ -177,21 +247,34 @@ The s3270 executable is **not bundled or distributed** with `terminus3270`. User
 
 `terminus3270` is an independent, open-source project. It is not affiliated with, endorsed by, or sponsored by the x3270 project or its developers.
 
-All rights to s3270 and the x3270 project remain with their respective copyright holders. Please consult the upstream project for its license terms and installation instructions.
+All rights to `s3270` and the x3270 project remain with their respective copyright holders. Please consult the upstream project for its license terms and installation instructions.
 
 ## Tests
 
-The tests use JUnit 5 and Mockito to mock sessions and validate the behavior of high-level methods.
+The test suite uses **JUnit 5** and **Mockito**, plus a fake `s3270` helper (`ConfigFakeS3270`) for offline integration tests.
+
+Run the test suite with Maven:
+
+```bash
+mvn test
+```
 
 ## Project Structure
 
-- `src/main/java/com/github/marcosws/terminus3270/` — Main source code
-- `src/test/java/com/github/marcosws/terminus3270/` — Unit and Integration tests
+- `src/main/java/io/github/marcosws/terminus3270/` — Core classes (`S3270Emulator`, `S3270Session`)
+  - `components/` — Data models (`CursorPosition`, `ScreenContent`)
+  - `enums/` — Enums (`EmulatorMode`, `PFKey`, `PAKey`, `WaitType`)
+  - `exceptions/` — Exceptions (`S3270EmulatorException`, `S3270SessionException`, `SessionAbortedException`)
+  - `interfaces/` — Listener and screen interfaces (`IControlListener`, `IScreenContent`)
+  - `logger/` — Agnostic logging contracts (`TerminusLogger`, `NoOpTerminusLogger`)
+  - `utils/` — Screen framing and column ruler utilities (`Utils`)
+  - `viewer/` — Swing Terminal Viewer (`TerminalViewer`, `ManagerViewerContent`, and `viewer/ui/*`)
+- `src/test/java/io/github/marcosws/terminus3270/` — Unit and integration tests
 
 ## Requirements
 
 - Java 11+
-- (Optional) The s3270 tool installed for real integration
+- (Optional) `s3270` installed for real mainframe/host integration
 
 ## Author
 

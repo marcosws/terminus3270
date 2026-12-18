@@ -46,26 +46,58 @@ public class S3270Session implements AutoCloseable {
     private List<IControlListener> listeners = new ArrayList<>();
     
     
+    /**
+     * Returns the {@link TerminusLogger} configured for this session.
+     *
+     * @return the session logger instance (never {@code null})
+     */
     public TerminusLogger getLogger() {
 		return this.logger;
 	}
 
+    /**
+     * Registers a close listener to be notified when {@link #close()} completes.
+     *
+     * @param listener the {@link IControlListener} to notify on session close
+     */
 	public void addCloseListener(IControlListener listener) {
     	listeners.add(listener);
     }
     
+	/**
+	 * Creates a new session using the default {@code s3270} executable, an empty environment,
+	 * and {@link NoOpTerminusLogger}.
+	 */
 	public S3270Session() {
 		this(List.of("s3270"), Map.of(), NoOpTerminusLogger.INSTANCE); 
 	}
 	
+	/**
+	 * Creates a new session using the default {@code s3270} executable and the given logger.
+	 *
+	 * @param logger custom {@link TerminusLogger} implementation, or {@code null} for no-op logging
+	 */
 	public S3270Session(TerminusLogger logger) {
 		this(List.of("s3270"), Map.of(), logger);
 	}
 	
+	/**
+	 * Creates a new session with a custom command line and environment variables, using {@link NoOpTerminusLogger}.
+	 *
+	 * @param command command and arguments used to launch the s3270 process
+	 * @param environment additional environment variables for the s3270 process
+	 */
 	public S3270Session(List<String> command, Map<String, String> environment) {
 		this(command, environment, NoOpTerminusLogger.INSTANCE);
 	}
 	
+	/**
+	 * Creates a new session with a custom command line, environment variables, and logger.
+	 *
+	 * @param command command and arguments used to launch the s3270 process
+	 * @param environment additional environment variables for the s3270 process
+	 * @param logger custom {@link TerminusLogger} implementation, or {@code null} for no-op logging
+	 */
 	public S3270Session(List<String> command, Map<String, String> environment, TerminusLogger logger) {
         this.command = List.copyOf(command);
         this.environment = Map.copyOf(environment);
@@ -173,10 +205,9 @@ public class S3270Session implements AutoCloseable {
 	}
     
     /**
-	 * Disconnects from the s3270 session by sending the "Disconnect" command to the
-	 * s3270 process and returns the response from the process after sending the command.
-	 * @return The response from the s3270 process after sending the "Disconnect" command
-	 * if the session is not properly initialized
+	 * Disconnects from the s3270 host by sending the {@code Disconnect} command.
+	 *
+	 * @return the response from s3270, or {@code ""} if the session is not initialized
 	 */
 	public String disconnect() {
 		try {
@@ -190,13 +221,10 @@ public class S3270Session implements AutoCloseable {
 	}
 	
 	/**
-	 * Checks if the s3270 session is currently connected by sending a "Query(ConnectionState)" command to the s3270 process and analyzing the response.
-	 * It reads the response from the process until it encounters an "ok" line, and
-	 * @return true if the response contains "connected-3270", indicating that the session is connected, or false otherwise.
-	 * @throws S3270SessionException If there is an error sending the command or reading
-	 * the response, or if the session is not properly initialized
-	 * @see #checkSession() for ensuring the session is properly initialized before performing operations
-	 * 
+	 * Checks whether the s3270 session is currently connected by sending {@code Query(ConnectionState)}.
+	 *
+	 * @return {@code true} if the response contains {@code "connected-3270"}; {@code false} otherwise
+	 * @see #checkSession()
 	 */
     public boolean isConnected() {
 		logger.info("Checking if s3270 session is connected");
@@ -210,13 +238,12 @@ public class S3270Session implements AutoCloseable {
 	}
 	
     /**
-     * Sends a command to the s3270 session with a specified timeout. It uses an ExecutorService to run the command sending in a separate thread and waits for the response until the timeout is reached.
-     * If the command execution exceeds the timeout, it cancels the task and throws an S3270SessionException indicating that the timeout was reached. If there is an error during command execution, it throws an S3270SessionException with the cause of the error.
-     * This method is useful for commands that may take a long time to execute or for ensuring that the application does not hang indefinitely while waiting for a response from the s3270 process.
-     * @param command The command to be sent to the s3270 session
-	 * @return The response from the s3270 process after sending the command
-	 * @throws S3270SessionException If the timeout is reached, if there is an
-	 * error during command execution, or if the session is not properly initialized
+     * Sends a command synchronously to the s3270 process and waits until {@code ok} or {@code error} is returned.
+     *
+     * @param command the command to send to the s3270 session
+     * @return the response from the s3270 process
+     * @throws S3270SessionException if the session is not initialized, an I/O error occurs,
+     * s3270 returns {@code error}, or the stream closes unexpectedly
      */
     public String sendCommand(String command) {
 		logger.info("Sending command to s3270 session: {}", command);
