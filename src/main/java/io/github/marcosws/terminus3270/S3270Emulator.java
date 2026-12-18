@@ -1,6 +1,5 @@
 package io.github.marcosws.terminus3270;
 
-import java.io.IOException;
 import java.util.Optional;
 
 import io.github.marcosws.terminus3270.components.CursorPosition;
@@ -16,13 +15,13 @@ import io.github.marcosws.terminus3270.logger.TerminusLogger;
 import io.github.marcosws.terminus3270.viewer.ManagerViewerContent;
 
 /**
- * 3270Emulator is a class that provides high-level methods to interact with a 3270 terminal session. 
- * It uses an instance of S3270Session to send commands and receive responses from the host. 
- * The class includes methods to get the current screen in ASCII format, find the position of fields based on labels, 
- * send text to specific fields, and perform various actions like moving the cursor, pressing keys, and waiting for events. 
- * It abstracts the low-level details of communicating with the 3270 terminal and provides a more user-friendly interface for automation tasks.
+ * S3270Emulator provides high-level methods to automate and interact with an IBM 3270 terminal session.
+ * It uses an instance of {@link S3270Session} to send commands and receive responses from the host,
+ * abstracting low-level s3270 protocol details into operations for screen reading, field detection,
+ * text entry, cursor navigation, special keys, and event waiting.
+ *
  * @author Marcos Willian de Souza
- * @version 1.0.0
+ * @version 1.0.2
  * @since 2026-04
  */
 public class S3270Emulator extends ManagerViewerContent implements IControlListener {
@@ -31,6 +30,11 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	
 	private S3270Session session;
 
+	/**
+	 * Creates a new emulator instance in {@link EmulatorMode#HEADLESS_MODE} using the supplied session.
+	 *
+	 * @param session an initialized {@link S3270Session} instance
+	 */
 	public S3270Emulator(S3270Session session) {
 		super(EmulatorMode.HEADLESS_MODE, session.getLogger());
 		this.logger = resolveLogger(session);
@@ -39,6 +43,13 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 		this.session.addCloseListener(this);
 	}
 	
+	/**
+	 * Creates a new emulator instance using the supplied session and emulator mode.
+	 * When {@link EmulatorMode#VIEWER_MODE} is selected, the interactive Terminal Viewer window is opened.
+	 *
+	 * @param session an initialized {@link S3270Session} instance
+	 * @param emulatorMode the execution mode ({@link EmulatorMode#HEADLESS_MODE} or {@link EmulatorMode#VIEWER_MODE})
+	 */
 	public S3270Emulator(S3270Session session, EmulatorMode emulatorMode) {
 		super(emulatorMode, resolveLogger(session));
 		this.logger = session.getLogger();
@@ -55,11 +66,23 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	    return session.getLogger();
 	}
 	
+	/**
+	 * Returns the {@link S3270Session} associated with this emulator.
+	 *
+	 * @return the current {@link S3270Session} instance
+	 */
 	public S3270Session getSession() {
 		logger.info("Retrieving the current S3270Session");
 		return session;
 	}
 	
+	/**
+	 * Pauses script execution when running in {@link EmulatorMode#VIEWER_MODE} until the user
+	 * clicks Continue in the Terminal Viewer.
+	 * In {@link EmulatorMode#HEADLESS_MODE}, logs a warning and returns immediately.
+	 *
+	 * @throws io.github.marcosws.terminus3270.exceptions.SessionAbortedException if the user aborts the session from the viewer
+	 */
 	public void pauseScript() {
 		logger.info("Pausing script execution");
 		pauseScreenViewer();
@@ -67,10 +90,11 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	
 	
 	/**
-	 * Gets the current screen from the host in ASCII format, removing control lines.
-	 * Sends the "Ascii()" command and reads the response until it finds "ok". Returns the screen as a string, removing lines that start with "data:" and the last 2 control lines.
-	 * The method tries to get the screen up to 10 times, waiting 150ms between each attempt, to handle cases where the screen may not be immediately available or may contain only control lines.
-	 * @return Current screen from the host in ASCII format, without control lines
+	 * Gets the current screen from the host in ASCII format using {@code Ascii()}.
+	 * The method retries up to 10 times, waiting 150 ms between attempts, until the response
+	 * contains non-blank screen content beyond the trailing s3270 status lines.
+	 *
+	 * @return raw response returned by s3270 for the {@code Ascii()} command
 	 */
 	public String asciiScreen() {
 		
@@ -105,10 +129,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * Gets the current screen from the host in ASCII format, removing control lines.
-	 * This method is similar to asciiScreen() but does not include the retry mechanism. It
-	 * assumes that the screen will be available immediately and may contain valid data. It sends the "Ascii()" command and processes the response in the same way, removing lines that start with "data:" and the last 2 control lines.
-	 * @return Current screen from the host in ASCII format, without control lines
+	 * Gets the current screen from the host in ASCII format as a {@link ScreenContent} object,
+	 * removing {@code data:} prefixes and the last two s3270 control lines without retrying.
+	 *
+	 * @return current screen wrapped in a {@link ScreenContent} object
 	 */
 	public ScreenContent getScreen() {
 		
@@ -128,11 +152,14 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	    
 	/**
-	 * Finds the position of a field on the screen based on a label. It splits the screen into lines, searches for the label in each line, and returns the position of the field (row and column) if found. The returned position is based on 1, meaning the first row and column are considered as 1. The column is calculated as the position of the label plus the length of the label plus 1 (for the space between the label and the field). It throws an exception if the label is not found on the screen. Example: if the screen contains "Password  ===>" on line 10, the returned position will be (10, 20) considering that "Password  ===>" has 19 characters and the field starts at column 20. Usage: Optional<CursorPosition> posOpt = findField(screen, "Password  ===>"); if (posOpt.isPresent()) { CursorPosition pos = posOpt.get(); // use pos.getRow() and pos.getCol() } else { // field not found }
-	 * @param screen The current screen from the host in ASCII format
-	 * @param field The text of the label that identifies the input field
-	 * @return An Optional containing the position of the field as CursorPosition if found, or
-	 * Optional.empty() if not found
+	 * Finds the 1-based input position immediately after a label on the screen.
+	 * Searches each line for the label and computes the column as
+	 * {@code indexOf(field) + field.length() + 1}.
+	 *
+	 * @param screen the current screen content in ASCII format
+	 * @param field the text of the label that identifies the field
+	 * @return an {@link Optional} containing the 1-based {@link CursorPosition} after the label,
+	 * or {@link Optional#empty()} if not found
 	 */
 	public Optional<CursorPosition> getPositionField(String screen, String field) {
 
@@ -153,30 +180,31 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * Overloaded method to find the position of a field on the screen using a ScreenContent object. It extracts the content from the ScreenContent object and calls the getPositionField method that takes a string as input. This method provides a convenient way to find field positions when working with ScreenContent objects.
-	 * @param screen A ScreenContent object representing the current screen from the host
-	 * @param field The text of the label that identifies the input field
-	 * @return An Optional containing the position of the field as CursorPosition if found, or
-	 * Optional.empty() if not found
+	 * Finds the 1-based input position immediately after a label in a {@link ScreenContent} object.
+	 *
+	 * @param screen a {@link ScreenContent} object representing the current screen
+	 * @param field the text of the label that identifies the field
+	 * @return an {@link Optional} containing the 1-based {@link CursorPosition} after the label,
+	 * or {@link Optional#empty()} if not found
 	 */
 	public Optional<CursorPosition> getPositionField(ScreenContent screen, String field) {
 		return getPositionField(screen.getContent(), field);
 	}
 
  	/**
-	 * Returns the start position of the field value, preserving the original
-	 * behavior used by the main automation methods.
-	 * Returns the starting position (row and column) of the given text on the screen.
+	 * Returns the 1-based starting position (row and column) of the given text on the screen.
  	 * <p>
-	 * This method is intentionally separate from {@link #getPositionField(String, String)}
-	 * so the legacy logic used by send/get operations remains unchanged.
 	 * Unlike {@link #getPositionField(String, String)}, which returns the position
 	 * <em>after</em> the label (suitable for typing into an input field), this method
 	 * returns the position where the matched text <em>begins</em> (1-based).
-	 * Used by the Terminal Viewer "Get Position" button.
 	 * <p>
 	 * Example: for text {@code "FAKE3270 v2.1 - SIMULADOR MAINFRAME"} found at
-	 * index 3 of line 0, returns row=1, col=4.
+	 * index 3 of line 0, returns {@code CursorPosition(1, 4)}.
+	 *
+	 * @param screen the current screen content in ASCII format
+	 * @param field the text to locate on the screen
+	 * @return an {@link Optional} containing the 1-based starting {@link CursorPosition},
+	 * or {@link Optional#empty()} if not found
  	 */
 	public Optional<CursorPosition> getPositionStartField(String screen, String field) {
 		logger.info("Finding start position of text '{}' in the screen", field);
@@ -197,32 +225,26 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 
  	/**
-	 * Returns the start position of the field value, preserving the original
-	 * behavior used by the main automation methods.
-	 * Returns the starting position (row and column) of the given text on the screen.
- 	 * <p>
-	 * This method is intentionally separate from {@link #getPositionField(String, String)}
-	 * so the legacy logic used by send/get operations remains unchanged.
-	 * Unlike {@link #getPositionField(String, String)}, which returns the position
-	 * <em>after</em> the label (suitable for typing into an input field), this method
-	 * returns the position where the matched text <em>begins</em> (1-based).
-	 * Used by the Terminal Viewer "Get Position" button.
-	 * <p>
-	 * Example: for text {@code "FAKE3270 v2.1 - SIMULADOR MAINFRAME"} found at
-	 * index 3 of line 0, returns Optional<CursorPosition>.
+	 * Returns the 1-based starting position (row and column) of the given text in a {@link ScreenContent} object.
+	 *
+	 * @param screen a {@link ScreenContent} object representing the current screen
+	 * @param field the text to locate on the screen
+	 * @return an {@link Optional} containing the 1-based starting {@link CursorPosition},
+	 * or {@link Optional#empty()} if not found
  	 */
 	public Optional<CursorPosition> getPositionStartField(ScreenContent screen, String field) {
 		return getPositionStartField(screen.getContent(), field);
 	}
 
 	/**
-	 * Sends text to a field identified by a label. It first gets the current screen, finds the position of the field using the label, moves the cursor to that position, and sends the text.
-	 * @param field The text of the label that identifies the input field
-	 * @param text The text to be sent to the field
-	 * @return The response from s3270 for the commands sent or an error message if
-	 * the label is not found
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
-	 */    
+	 * Sends text to a field identified by its label. Retrieves the current screen, locates the
+	 * field position after the label, moves the cursor there, and sends the text.
+	 *
+	 * @param label the text of the label that identifies the input field
+	 * @param text the text to send to the field
+	 * @return the response from s3270 for the move and string commands
+	 * @throws S3270EmulatorException if the label is not found on the screen
+	 */
 	public String sendTextByLabel(String label, String text) {
 
 		logger.info("Sending text '{}' to field '{}' identified by label", text, label);
@@ -240,16 +262,14 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * Sends text to a field identified by a label with specified row and column offsets. It first gets the current screen, finds the position of the field using the label, calculates the target position by applying the offsets to the original position, moves the cursor to that target position, and sends the text.
-	 * @param field The text of the label that identifies the input field
-	 * @param text The text to be sent to the field
-	 * @param offsetRow The number of rows to offset from the original field position (positive
-	 * for down, negative for up)
-	 * @param offsetCol The number of columns to offset from the original field position (positive
-	 * for right, negative for left)
-	 * @return The response from s3270 for the commands sent or an error message if
-	 * the label is not found
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Sends text to a field identified by its label using specified row and column offsets.
+	 *
+	 * @param label the text of the label that identifies the input field
+	 * @param text the text to send to the field
+	 * @param offsetRow the row offset from the label position (positive for down, negative for up)
+	 * @param offsetCol the column offset from the label position (positive for right, negative for left)
+	 * @return the response from s3270 for the move and string commands
+	 * @throws S3270EmulatorException if the label is not found on the screen
 	 */
 	public String sendTextByLabel(String label, String text, int offsetRow, int offsetCol) {
 
@@ -275,13 +295,12 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * MoveAndSendString(row, col, text)
-	 * Moves the cursor to a specific position (row and column) and sends the specified text
-	 * @param row The row to move the cursor to (based on 1)
-	 * @param col The column to move the cursor to (based on 1)
-	 * @param text The text to be sent at the specified position
-	 * @return The response from s3270 for the commands sent
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Moves the cursor to the specified 1-based position and sends the given text.
+	 *
+	 * @param row the 1-based target row
+	 * @param col the 1-based target column
+	 * @param text the text to send at the target position
+	 * @return the combined response from s3270 for the move and string commands
 	 */
 	public String moveAndSendString(int row, int col, String text) {
 		
@@ -296,10 +315,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	
 	
 	/**
-	 * Waits for a specific event defined by WaitType (Unlock, InputField, Output, T3270Mode, NVTMode, Disconnect) with a default timeout of 30 seconds. It sends the "Wait(WaitType)" command to the s3270 session and returns the response. This method is useful for synchronizing actions based on specific events occurring in the terminal session.
-	 * @param waitType The type of wait to be performed
-	 * @return The response from s3270 for the wait command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Waits for a specific terminal event defined by {@link WaitType} using a default timeout of 30 seconds.
+	 *
+	 * @param waitType the type of wait condition to apply
+	 * @return the response from s3270 for the {@code Wait} command
 	 */
 	public String waitFor(WaitType waitType) {
 		logger.info("Waiting for event of type '{}'", waitType.getValue());
@@ -309,15 +328,11 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * Wait(WaitType, seconds)
-	 * Waits for a specific event defined by WaitType (Unlock, InputField, Output
-	 * T3270Mode, NVTMode, Disconnect) for a maximum number of seconds. It sends the "Wait(WaitType, seconds)" command to the s3270 session and returns the response. This method allows you to specify a custom timeout for waiting for specific events in the terminal session.
-	 * Example: waitFor(WaitType.Unlock, 10) to wait for the keyboard
-	 * to be unlocked for up to 10 seconds
-	 * @param waitType The type of wait to be performed
-	 * @param seconds The maximum time in seconds to wait for the event
-	 * @return The response from s3270 for the wait command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Waits for a specific terminal event defined by {@link WaitType} up to the given timeout in seconds.
+	 *
+	 * @param waitType the type of wait condition to apply
+	 * @param seconds the maximum time in seconds to wait for the event
+	 * @return the response from s3270 for the {@code Wait} command
 	 */
 	public String waitFor(WaitType waitType, int seconds) {
 		logger.info("Waiting for event of type '{}' with timeout of {} seconds", waitType.getValue(), seconds);
@@ -327,15 +342,11 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * Wait(WaitType, seconds)
-	 * Waits for a specific event defined by WaitType (Unlock, InputField, Output
-	 * T3270Mode, NVTMode, Disconnect) for a maximum number of seconds. It sends the "Wait(WaitType, seconds)" command to the s3270 session and returns the response. This method allows you to specify a custom timeout for waiting for specific events in the terminal session.
-	 * Example: waitFor(WaitType.Unlock, 10) to wait for the keyboard
-	 * to be unlocked for up to 10 seconds
-	 * @param waitType The type of wait to be performed
-	 * @param seconds The maximum time in seconds to wait for the event
-	 * @return The response from s3270 for the wait command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Waits for a specific terminal event defined by {@link WaitType} up to the given timeout in seconds.
+	 *
+	 * @param waitType the type of wait condition to apply
+	 * @param seconds the maximum time in seconds to wait for the event
+	 * @return the response from s3270 for the {@code Wait} command
 	 */
 	public String waitFor(WaitType waitType, long seconds) {
 		logger.info("Waiting for event of type '{}' with timeout of {} seconds", waitType.getValue(), seconds);
@@ -346,13 +357,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * Wait(seconds)
-	 * Waits for a specific number of seconds. It sends the "Wait(seconds, Seconds
-	 * )" command to the s3270 session and returns the response. This method is useful for introducing fixed delays in the execution of terminal automation scripts.
-	 * Example: waitSeconds(5) to wait for 5 seconds
-	 * @param seconds The number of seconds to wait
-	 * @return The response from s3270 for the wait command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Waits for the specified number of seconds using {@code Wait(seconds,Seconds)}.
+	 *
+	 * @param seconds the number of seconds to wait
+	 * @return the response from s3270 for the {@code Wait} command
 	 */
 	public String waitSeconds(long seconds) {
 		logger.info("Waiting for {} seconds", seconds);
@@ -362,13 +370,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * Wait(seconds)
-	 * Waits for a specific number of seconds. It sends the "Wait(seconds, Seconds
-	 * )" command to the s3270 session and returns the response. This method is useful for introducing fixed delays in the execution of terminal automation scripts.
-	 * Example: waitSeconds(5) to wait for 5 seconds
-	 * @param seconds The number of seconds to wait
-	 * @return The response from s3270 for the wait command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Waits for the specified number of seconds using {@code Wait(seconds,Seconds)}.
+	 *
+	 * @param seconds the number of seconds to wait
+	 * @return the response from s3270 for the {@code Wait} command
 	 */
 	public String waitSeconds(int seconds) {
 		logger.info("Waiting for {} seconds", seconds);
@@ -378,12 +383,11 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * WaitForText(text, timeoutMillis)
-	 * Waits for a specific text to appear on the screen within a given timeout. It
-	 * continuously checks the screen for the presence of the specified text until it is found or the timeout is reached. If the text is found, the method returns successfully; otherwise, it throws a S3270SessionException indicating that the timeout was reached without finding the text. This method is useful for synchronizing actions based on specific content appearing on the terminal screen.
-	 * @param text The text to wait for on the screen
-	 * @param timeoutMillis The maximum time in milliseconds to wait for the text to appear
-	 * @throws S3270EmulatorException if the timeout is reached without finding the text on
+	 * Repeatedly checks the screen until the specified text appears or the timeout expires.
+	 *
+	 * @param text the text to wait for on the screen
+	 * @param timeoutMillis the maximum time in milliseconds to wait for the text
+	 * @throws S3270EmulatorException if the timeout expires before the text appears
 	 */
 	public void waitForText(String text, int timeoutMillis) {
 
@@ -399,12 +403,11 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 		
 	/**
-	 * MoveCursor(row, col) moves the cursor to a specific position defined by row and column. The method sends the "MoveCursor(row, col)" command to the s3270 session and returns the response from s3270 for that command. The row and column parameters are based on 1, meaning the first row and column are considered as 1.
-	 * Example: moveCursor(10, 20) to move the cursor to row 10 and column 20
-	 * @param row The row to move the cursor to (based on 1)
-	 * @param col The column to move the cursor to (based on 1)
-	 * @return The response from s3270 for the MoveCursor command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Moves the cursor to the specified row and column via {@code MoveCursor(row,col)}.
+	 *
+	 * @param row the target row
+	 * @param col the target column
+	 * @return the response from s3270 for the {@code MoveCursor} command
 	 */
 	public String moveCursor(int row, int col) {
 		logger.info("Moving cursor to position (row: {}, col: {})", row, col);
@@ -414,13 +417,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * MoveCursor(position) moves the cursor to a specific position defined by a CursorPosition object, which encapsulates the row and column. The method sends the "MoveCursor(row, col)" command to the s3270 session using the values from the CursorPosition object and returns the response from s3270 for that command. The row and column parameters are based on 1, meaning the first row and column are considered as 1.
-	 * Example: moveCursor(new CursorPosition(10, 20)) to move the cursor
-	 * to row 10 and column 20 using a CursorPosition object
-	 * @param position A CursorPosition object that encapsulates the row and column to move the
-	 * cursor to (based on 1)
-	 * @return The response from s3270 for the MoveCursor command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Moves the cursor to the position defined by a {@link CursorPosition} object via {@code MoveCursor(row,col)}.
+	 *
+	 * @param position a {@link CursorPosition} containing the target row and column
+	 * @return the response from s3270 for the {@code MoveCursor} command
 	 */
 	public String moveCursor(CursorPosition position) {
 		logger.info("Moving cursor to position (row: {}, col: {})", position.getRow(), position.getCol());
@@ -430,10 +430,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 		
 	/**
-	 * Tab() moves the cursor to the next editable field on the screen. It sends the "Tab()" command to the s3270 session and returns the response from s3270 for that command. This method is useful for navigating through input fields in a terminal session without needing to specify exact row and column positions.
-	 * @return The response from s3270 for the Tab command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
-	*/
+	 * Moves the cursor to the next editable field on the screen using {@code Tab()}.
+	 *
+	 * @return the response from s3270 for the {@code Tab} command
+	 */
 	public String tab() {
 		logger.info("Moving cursor to the next editable field using Tab()");
 		String command =  session.sendCommand("Tab()");
@@ -442,10 +442,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 		
 	/**
-	 * Home() moves the cursor to the first position of the screen (row 1, column 1). It sends the "Home()" command to the s3270 session and returns the response from s3270 for that command. This method is useful for quickly returning to the top-left corner of the terminal screen.
-	 * @return The response from s3270 for the Home command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
-	*/
+	 * Moves the cursor to the home position of the screen using {@code Home()}.
+	 *
+	 * @return the response from s3270 for the {@code Home} command
+	 */
 	public String home() {
 		logger.info("Moving cursor to the first position of the screen using Home()");
 		String command = session.sendCommand("Home()");
@@ -454,11 +454,11 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 		
 	/**
-	 * String(text) sends the specified text to the current cursor position on the screen. It sends the "String(text)" command to the s3270 session, where text is the string to be sent. The method returns the response from s3270 for that command. This method is useful for entering text into input fields or sending commands directly at the current cursor location.
-	 * @param text The text to be sent at the current cursor position
-	 * @return The response from s3270 for the String command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
-	*/
+	 * Sends the specified text at the current cursor position using {@code String("text")}.
+	 *
+	 * @param text the text to send at the current cursor position
+	 * @return the response from s3270 for the {@code String} command
+	 */
 	public String sendString(String text) {
 		logger.info("Sending text '{}' at the current cursor position", text);
 		String command = session.sendCommand("String(\"" + text + "\")");
@@ -467,9 +467,9 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * DeleteField() deletes the content of the current field where the cursor is located. It sends the "DeleteField()" command to the s3270 session and returns the response from s3270 for that command. This method is useful for clearing input fields before entering new data.
-	 * @return The response from s3270 for the DeleteField command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Deletes the content of the field containing the cursor using {@code DeleteField}.
+	 *
+	 * @return the response from s3270 for the {@code DeleteField} command
 	 */
 	public String deleteField() {
 		logger.info("Deleting the content of the current field using DeleteField()");
@@ -479,10 +479,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 		
 	/**
-	 * EraseEOF() deletes all characters from the current cursor position to the end of the line. It sends the "EraseEOF()" command to the s3270 session and returns the response from s3270 for that command. This method is useful for clearing the rest of a line after a certain point, allowing you to enter new data without affecting the content before the cursor.
-	 * @return The response from s3270 for the EraseEOF command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
-	*/
+	 * Erases all characters from the current cursor position to the end of the field/line using {@code EraseEOF}.
+	 *
+	 * @return the response from s3270 for the {@code EraseEOF} command
+	 */
 	public String eraseEOF() {
 		logger.info("Erasing from the current position to the end of the line using EraseEOF()");
 		String command = session.sendCommand("EraseEOF");
@@ -491,9 +491,9 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * EraseInput() deletes all characters from the current cursor position to the end of the field. It sends the "EraseInput()" command to the s3270 session and returns the response from s3270 for that command. This method is useful for clearing the rest of an input field after a certain point, allowing you to enter new data without affecting the content before the cursor.
-	 * @return The response from s3270 for the EraseInput command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Erases all unprotected input fields on the screen using {@code EraseInput}.
+	 *
+	 * @return the response from s3270 for the {@code EraseInput} command
 	 */
 	public String eraseInput() {
 		logger.info("Erasing from the current position to the end of the field using EraseInput()");
@@ -503,9 +503,9 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * Reset() resets the screen to its initial state, clearing all fields and returning to the default layout. It sends the "Reset()" command to the s3270 session and returns the response from s3270 for that command. This method is useful for starting fresh on a screen or recovering from an unexpected state.
-	 * @return The response from s3270 for the Reset command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses 
+	 * Sends the {@code Reset} command to unlock the keyboard or reset error states.
+	 *
+	 * @return the response from s3270 for the {@code Reset} command
 	 */
 	public String reset() {
 		logger.info("Resetting the screen using Reset()");
@@ -515,9 +515,9 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 		
 	/**
-	 *  Enter() simulates pressing the Enter key, which typically submits the current screen or moves to the next line. It sends the "Enter()" command to the s3270 session and returns the response from s3270 for that command. This method is essential for navigating through screens and submitting data in a terminal session.
-	 *  @return The response from s3270 for the Enter command
-	 *  @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Simulates pressing the Enter key using {@code Enter}.
+	 *
+	 * @return the response from s3270 for the {@code Enter} command
 	 */
 	public String enter() {
 		logger.info("Pressing the Enter key using Enter()");
@@ -527,11 +527,11 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 		
 	/**
-	 * Presses the PF n key, where n is the number of the PF key (1 to 24). It sends the "PF(n)" command to the s3270 session, where n is the value of the PFKey enum. The method returns the response from s3270 for that command. This method is useful for simulating the pressing of function keys in a terminal session.	
-	 * @param pfKey The PF key to be pressed, represented by the PFKey enum
-	 * @return The response from s3270 for the PF command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
-	*/
+	 * Presses a Program Function (PF) key (PF1–PF24) using {@code PF(n)}.
+	 *
+	 * @param pfKey the PF key to press, represented by {@link PFKey}
+	 * @return the response from s3270 for the {@code PF} command
+	 */
 	public String pressPF(PFKey pfKey) {
 		logger.info("Pressing the PF{} key using PF({})", pfKey.getValue(), pfKey.getValue());
 		String command = session.sendCommand("PF(" + pfKey.getValue() + ")");
@@ -540,10 +540,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 		
 	/**
-	 * Presses the PA n key, where n is the number of the PA key (1 to 3). It sends the "PA(n)" command to the s3270 session, where n is the value of the PAKey enum. The method returns the response from s3270 for that command. This method is useful for simulating the pressing of attention keys in a terminal session.
-	 * @param paKey The PA key to be pressed, represented by the PAKey enum
-	 * @return The response from s3270 for the PA command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses
+	 * Presses a Program Attention (PA) key (PA1–PA3) using {@code PA(n)}.
+	 *
+	 * @param paKey the PA key to press, represented by {@link PAKey}
+	 * @return the response from s3270 for the {@code PA} command
 	 */
 	public String pressPA(PAKey paKey) {
 		logger.info("Pressing the PA{} key using PA({})", paKey.getValue(), paKey.getValue());
@@ -553,10 +553,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 		
 	/**
-	 * Clear() clears the entire screen, removing all text and fields. It sends the "Clear()" command to the s3270 session and returns the response from s3270 for that command. This method is useful for resetting the screen to a blank state before entering new data or navigating to a different screen.
-	 * @return The response from s3270 for the Clear command
-	 * @throws IOException if an I/O error occurs while sending commands or reading responses 
-	 */ 
+	 * Clears the terminal screen using {@code Clear()}.
+	 *
+	 * @return the response from s3270 for the {@code Clear} command
+	 */
 	public String clear() {
 		logger.info("Clearing the entire screen using Clear()");
 		String command = session.sendCommand("Clear()");
@@ -565,10 +565,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 		
 	/**
-	* Presses the Backspace key, which moves the cursor one position to the left and deletes the character at that position. It is commonly used to correct mistakes while typing. The method sends the "Backspace()" command to the s3270 session and returns the response from s3270 for that command.
-	* @return The response from s3270 for the Backspace command
-	* @throws IOException if an I/O error occurs while sending commands or reading responses
-	*/
+	 * Presses the Backspace key using {@code Backspace()}, moving the cursor one position left.
+	 *
+	 * @return the response from s3270 for the {@code Backspace} command
+	 */
 	public String backspace() {
 		logger.info("Pressing the Backspace key using Backspace()");
 		String command = session.sendCommand("Backspace()");
@@ -577,10 +577,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	* up()
-	* @return The response from s3270 for the Up command
-	* @throws IOException if an I/O error occurs while sending commands or reading responses
-	*/
+	 * Moves the cursor one row up using {@code Up()}.
+	 *
+	 * @return the response from s3270 for the {@code Up} command
+	 */
 	public String up() {
 		logger.info("Pressing the Backspace key using Up()");
 		String command = session.sendCommand("Up()");
@@ -590,10 +590,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	
 	
 	/**
-	* down()
-	* @return The response from s3270 for the Down command
-	* @throws IOException if an I/O error occurs while sending commands or reading responses
-	*/
+	 * Moves the cursor one row down using {@code Down()}.
+	 *
+	 * @return the response from s3270 for the {@code Down} command
+	 */
 	public String down() {
 		logger.info("Pressing the Backspace key using Down()");
 		String command = session.sendCommand("Down()");
@@ -602,10 +602,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	* left()
-	* @return The response from s3270 for the Up command
-	* @throws IOException if an I/O error occurs while sending commands or reading responses
-	*/
+	 * Moves the cursor one column left using {@code Left()}.
+	 *
+	 * @return the response from s3270 for the {@code Left} command
+	 */
 	public String left() {
 		logger.info("Pressing the Backspace key using Left()");
 		String command = session.sendCommand("Left()");
@@ -614,10 +614,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	* right()
-	* @return The response from s3270 for the Right command
-	* @throws IOException if an I/O error occurs while sending commands or reading responses
-	*/
+	 * Moves the cursor one column right using {@code Right()}.
+	 *
+	 * @return the response from s3270 for the {@code Right} command
+	 */
 	public String right() {
 		logger.info("Pressing the Backspace key using Right()");
 		String command = session.sendCommand("Right()");
@@ -627,9 +627,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	
 		
 	/**
-	 * Sleep(millis) introduces a delay in the execution of the program for a specified number of milliseconds. It uses Thread.sleep() to pause the current thread and handles InterruptedException by re-interrupting the thread and printing the stack trace. This method is useful for adding fixed delays between actions in terminal automation scripts, especially when waiting for certain conditions to be met on the screen.
-	 * @param millis The number of milliseconds to sleep
-	 * @throws InterruptedException if the sleep is interrupted while waiting
+	 * Pauses the current thread for the specified number of milliseconds.
+	 * If the thread is interrupted while sleeping, its interrupted status is restored.
+	 *
+	 * @param millis the duration to sleep in milliseconds
 	 */
 	public void sleep(int millis) {
 		logger.info("Sleeping for {} milliseconds", millis);
@@ -643,14 +644,16 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * Gets text from the screen starting from a specific position (row and column) and for a specified number of characters. It retrieves the current screen in ASCII format, splits it into lines, and extracts the substring based on the given position and size. The method assumes that the position is based on 1 (the first row and column are considered as 1) and that the sizeText does not exceed the line length from the specified column.
-	 * @param position The starting position (row and column) to get the text from, based on 1
-	 * @param sizeText The number of characters to be obtained starting from the specified position
-	 * @return The text obtained from the screen based on the specified position and size
-	 * @throws S3270SessionException if the specified position is invalid or if the size
-	 * exceeds the line length from the specified column
-	 * Example: if the screen contains "Username: user123" on line 5, and you want to get the username starting from column 11 with a size of 7, you would call getText(new CursorPosition(5, 11), 7) and it would return "user123".
-	 * 
+	 * Extracts up to {@code sizeText} characters from the screen starting at the given 1-based {@link CursorPosition}.
+	 * Returns an empty string if {@code position} is {@code null}, {@code sizeText <= 0},
+	 * or the position falls outside the screen bounds.
+	 * <p>
+	 * Example: if line 5 contains {@code "Username: user123"}, calling
+	 * {@code getText(new CursorPosition(5, 11), 7)} returns {@code "user123"}.
+	 *
+	 * @param position the 1-based starting position (row and column)
+	 * @param sizeText the maximum number of characters to read
+	 * @return the extracted text, or {@code ""} if out of bounds or invalid
 	 */
 	public String getText(CursorPosition position, int sizeText) {
 		if (position == null || sizeText <= 0) {
@@ -682,6 +685,14 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 		return line.substring(start, end);
 	}
 	
+	/**
+	 * Extracts up to {@code sizeTest} characters from the screen starting at the given 1-based row and column.
+	 *
+	 * @param row the 1-based starting row
+	 * @param col the 1-based starting column
+	 * @param sizeTest the maximum number of characters to read
+	 * @return the extracted text, or {@code ""} if out of bounds or invalid
+	 */
 	public String getText(int row, int col, int sizeTest) {
 		CursorPosition cursorPosition = new CursorPosition(row, col);
 		return getText(cursorPosition, sizeTest);
@@ -689,12 +700,12 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	
 	
 	/**
-	 * GetTextFromField(field, sizeText)
-	 * English: Gets text from the screen based on a field identified by a label. It first finds the position of the field using the label, and then retrieves the text starting from that position for a specified number of characters. The method assumes that the position is based on 1 (the first row and column are considered as 1) and that the sizeText does not exceed the line length from the specified column. It throws an exception if the label is not found on the screen.
-	 * @param field The text of the label that identifies the input field
-	 * @param sizeText The number of characters to be obtained starting from the field position
-	 * @return The text obtained from the screen based on the field position and size specified
-	 * @throws S3270SessionException if the label is not found on the screen
+	 * Extracts text immediately following a field identified by its label.
+	 *
+	 * @param field the text of the label that identifies the field
+	 * @param sizeText the maximum number of characters to extract
+	 * @return the extracted text after the label
+	 * @throws S3270EmulatorException if the label is not found on the screen
 	 */
 	public String getTextFromField(String field, int sizeText) {
 		logger.info("Getting text from the screen based on field '{}' with size {}", field, sizeText);
@@ -708,11 +719,11 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * GetTextBeforeField(field, sizeText)
-	 * English: Gets text from the screen that is located before a field identified by a label. It first finds the start position of the field using the label, calculates the column by subtracting sizeText from that start position, and then retrieves the text for the specified number of characters.
-	 * @param field The text of the label that identifies the input field
-	 * @param sizeText The number of characters to be obtained starting from the calculated position before the field
-	 * @return The text obtained from the screen based on the calculated position before the field and size specified
+	 * Extracts text located immediately before a field identified by its label.
+	 *
+	 * @param field the text of the label that identifies the field
+	 * @param sizeText the number of characters to extract before the label
+	 * @return the extracted text before the label
 	 * @throws S3270EmulatorException if the label is not found on the screen
 	 */
 	public String getTextBeforeField(String field, int sizeText) {
@@ -736,15 +747,17 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	
 	
 	/**
-	 * GetTextBelowField(field, sizeText, offsetRow)
-	 * English: Gets text from the screen that is located below a field identified by a label
-	 * It first finds the position of the field using the label, calculates the new row position by adding the offsetRow to the original row position, and then retrieves the text starting from that new position for a specified number of characters. The method assumes that the position is based on 1 (the first row and column are considered as 1) and that the sizeText does not exceed the line length from the original column. It throws an exception if the label is not found on the screen.
-	 * Example: if the screen contains "Username: user123" on line 5,
-	 * and you want to get the text located 2 rows below starting from the same column with a size of 10, you would call getTextBottomField("Username:", 10, 2) and it would return the text located at that position.
-	 * @param field
-	 * @param sizeText
-	 * @param offsetRow
-	 * @return
+	 * Extracts text located below a field identified by its label, starting at the same column
+	 * and offset downward by {@code Math.abs(offsetRow)} rows.
+	 * <p>
+	 * Example: calling {@code getTextBelowField("Username:", 10, 2)} reads up to 10 characters
+	 * two rows below {@code "Username:"}.
+	 *
+	 * @param field the text of the label that identifies the field
+	 * @param sizeText the maximum number of characters to extract
+	 * @param offsetRow the number of rows below the label
+	 * @return the extracted text below the label
+	 * @throws S3270EmulatorException if the label is not found on the screen
 	 */
 	public String getTextBelowField(String field, int sizeText, int offsetRow) {
 		logger.info("Getting text from the screen below field '{}' with size {} and row offset {}", field, sizeText, offsetRow);
@@ -760,13 +773,16 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	}
 	
 	/**
-	 * GetTextAboveField(field, sizeText, offsetRow)
-	 * English: Gets text from the screen that is located above a field identified by a label. It first finds the position of the field using the label, calculates the new row position by subtracting the offsetRow from the original row position, and then retrieves the text starting from that new position for a specified number of characters. The method assumes that the position is based on 1 (the first row and column are considered as 1) and that the sizeText does not exceed the line length from the original column. It throws an exception if the label is not found on the screen.
-	 * Example: if the screen contains "Username: user123" on line 5, and you want to get the text located 2 rows above starting from the same column with a size of 10, you would call getTextTopField("Username:", 10, 2) and it would return the text located at that position.
-	 * @param field The text of the label that identifies the input field
-	 * @param sizeText The number of characters to be obtained starting from the calculated position above the field
-	 * @param offsetRow The number of rows to offset from the original field position (positive for up)
-	 * @return The text obtained from the screen based on the calculated position above the field and size specified
+	 * Extracts text located above a field identified by its label, starting at the same column
+	 * and offset upward by {@code Math.abs(offsetRow)} rows.
+	 * <p>
+	 * Example: calling {@code getTextAboveField("Username:", 10, 2)} reads up to 10 characters
+	 * two rows above {@code "Username:"}.
+	 *
+	 * @param field the text of the label that identifies the field
+	 * @param sizeText the maximum number of characters to extract
+	 * @param offsetRow the number of rows above the label
+	 * @return the extracted text above the label
 	 * @throws S3270EmulatorException if the label is not found on the screen
 	 */
 	public String getTextAboveField(String field, int sizeText, int offsetRow) {
@@ -786,10 +802,11 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	
 	
 	/**
-	* sendCommand(String command)
-	* @return The response from s3270 for the Right command
-	* @throws IOException if an I/O error occurs while sending commands or reading responses
-	*/
+	 * Sends a raw command directly to the underlying {@link S3270Session} and refreshes the viewer.
+	 *
+	 * @param command the raw s3270 command to execute
+	 * @return the response from s3270 for the command
+	 */
 	public String sendCommand(String command) {
 		logger.info("Send command: {}", command);
 		String commandResult = session.sendCommand(command);

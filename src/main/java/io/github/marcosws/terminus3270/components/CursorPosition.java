@@ -1,8 +1,8 @@
 package io.github.marcosws.terminus3270.components;
 
 /**
- * Represents the position of the cursor on the 3270 screen.
- * The row and column are zero-based indices.
+ * Immutable row and column coordinates on the 3270 screen.
+ * Coordinates must be non-negative ({@code >= 0}).
  */
 public class CursorPosition {
 	
@@ -10,9 +10,11 @@ public class CursorPosition {
 	private final int col;
 	
 	/**
-	 * CursorPosition(int row, int col)
-	 * @param row
-	 * @param col
+	 * Creates a new {@link CursorPosition} with the specified row and column.
+	 *
+	 * @param row the row coordinate (must be {@code >= 0})
+	 * @param col the column coordinate (must be {@code >= 0})
+	 * @throws IllegalArgumentException if {@code row < 0} or {@code col < 0}
 	 */
 	public CursorPosition(int row, int col) {
 		if (row < 0 || col < 0) {
@@ -24,14 +26,32 @@ public class CursorPosition {
 		this.col = col;
 	}
 	
+	/**
+	 * Returns the row coordinate.
+	 *
+	 * @return the row index
+	 */
 	public int getRow() {
 		return row;
 	}
 	
+	/**
+	 * Returns the column coordinate.
+	 *
+	 * @return the column index
+	 */
 	public int getCol() {
 		return col;
 	}
 	
+	/**
+	 * Returns a new {@link CursorPosition} offset by the given row and column deltas.
+	 *
+	 * @param dRow the row delta to add
+	 * @param dCol the column delta to add
+	 * @return a new {@link CursorPosition} at {@code (row + dRow, col + dCol)}
+	 * @throws IllegalArgumentException if the resulting coordinates are negative
+	 */
 	public CursorPosition offset(int dRow, int dCol) {
 		return new CursorPosition(this.row + dRow, this.col + dCol);
 	}
