@@ -1,12 +1,12 @@
 # Terminus 3270
 
-# Nome do Seu Projeto
-
 [![GitHub Release](https://img.shields.io/github/v/release/marcosws/terminus3270)](https://github.com/marcosws/terminus3270/releases)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.marcosws/terminus3270)](https://central.sonatype.com/artifact/io.github.marcosws/terminus3270)
 [![License](https://img.shields.io/github/license/marcosws/terminus3270)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/marcosws/terminus3270/ci.yml?branch=main)](https://github.com/marcosws/terminus3270/actions)
 ![Java](https://img.shields.io/badge/Java-11%2B-ED8B00?logo=openjdk&logoColor=white)
+[![CI](https://img.shields.io/github/actions/workflow/status/marcosws/terminus3270/ci.yml?branch=master)](https://github.com/marcosws/terminus3270/actions)
+![Last Commit](https://img.shields.io/github/last-commit/marcosws/terminus3270)
+
 
 A Java library for automating and interacting with IBM 3270 terminals via `s3270` (`x3270`), using high-level commands to simplify testing and integration with mainframe and legacy systems.
 
