@@ -11,6 +11,10 @@ public class Utils {
 	 * @return the framed text
 	 */
 	public static String frameText(String text) {
+		
+		int count = 1;
+		final String MARGIN = "  ";
+		
 	    if (text == null) {
 	        text = "";
 	    }
@@ -25,16 +29,66 @@ public class Utils {
 	    String horizontalBorder = "─".repeat(width + 2);
 	    StringBuilder framed = new StringBuilder();
 
-	    framed.append('┌').append(horizontalBorder).append("┐\n");
+	    framed.append(ruler(width, 3))
+	          .append("\n")
+	    	  .append(MARGIN)
+		      .append('┌')
+		      .append(horizontalBorder)
+		      .append("┐\n");
+	   
 	    for (String line : lines) {
-	        framed.append("│ ")
+	        framed.append(numberDecimalFormat(count ++))
+	        	  .append("│ ")
 	              .append(line)
 	              .append(" ".repeat(width - line.length()))
 	              .append(" │\n");
 	    }
-	    framed.append('└').append(horizontalBorder).append('┘');
+	    
+	    framed.append(MARGIN)
+	          .append('└')
+	          .append(horizontalBorder)
+	          .append('┘');
 
 	    return framed.toString();
 	}
+	
+	private static String numberDecimalFormat(int number) {
+		return String.format("%02d", number);
+	}
+	
+  	private static String ruler(int size, int margin) {
+  		
+		StringBuilder rulerU = new StringBuilder();
+		StringBuilder rulerD = new StringBuilder();
+		int countU = 0;
+		int countD = 0;
+		
+		for(int i = 0; i < margin; i++) {
+			rulerU.append(" ");
+			rulerD.append(" ");
+		}
+		
+		for(int i = 0; i < size; i++) {
+		    if(i == 0){
+			    rulerD.append("0");
+			}
+		    else if(countU > 9){
+			    countD++;
+			    rulerD.append(String.valueOf(countD));
+			}
+			else{
+			    rulerD.append(" ");
+			}
+			if(countU > 9) countU = 0;
+			rulerU.append(String.valueOf(countU));
+			countU++;
+		}
+		return new StringBuilder()
+    		.append(rulerD.toString())
+    		.append("\n")
+    		.append(rulerU.toString())
+    		.toString();
+	}
+	
 
 }

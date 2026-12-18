@@ -657,6 +657,22 @@ class S3270EmulatorTest {
 		}
 	}
 	
+	@Test
+	@DisplayName("handleKeyFromViewer should invoke directional cursor methods")
+	void testHandleKeyFromViewerDirectionalKeys() {
+		when(mockSession.sendCommand(anyString())).thenReturn("ok\n");
+
+		emulator.handleKeyFromViewer("Up");
+		emulator.handleKeyFromViewer("Down");
+		emulator.handleKeyFromViewer("Left");
+		emulator.handleKeyFromViewer("Right");
+
+		verify(mockSession).sendCommand("Up()");
+		verify(mockSession).sendCommand("Down()");
+		verify(mockSession).sendCommand("Left()");
+		verify(mockSession).sendCommand("Right()");
+	}
+
 	// ============== INTEGRATION SCENARIO TESTS ==============
 	
 	@Test

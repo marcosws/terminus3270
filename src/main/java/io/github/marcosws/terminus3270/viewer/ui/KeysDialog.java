@@ -74,8 +74,9 @@ public class KeysDialog extends UIComponents {
         JPanel keysPanel = createKeysPanel(onKeyActionRef);
         keysDialog.setContentPane(keysPanel);
         keysDialog.pack();
-        keysDialog.setMinimumSize(new Dimension(180, 520));
-        keysDialog.setSize(180, 640);
+        int dialogHeight = Math.max(640, keysDialog.getPreferredSize().height);
+        keysDialog.setMinimumSize(new Dimension(180, 700));
+        keysDialog.setSize(180, dialogHeight);
 
         // Posiciona ao lado direito do viewer, se couber na tela
         int x = frame.getX() + frame.getWidth() + 8;
@@ -98,6 +99,14 @@ public class KeysDialog extends UIComponents {
         panel.add(keyButton("Tab", onKeyAction));
         panel.add(keyButton("Home", onKeyAction));
         panel.add(keyButton("Backspace", onKeyAction));
+        panel.add(Box.createVerticalStrut(3));
+        JPanel arrowsGrid = new JPanel(new GridLayout(2, 2, 3, 3));
+        arrowsGrid.add(keyButton("Up", onKeyAction));
+        arrowsGrid.add(keyButton("Down", onKeyAction));
+        arrowsGrid.add(keyButton("Left", onKeyAction));
+        arrowsGrid.add(keyButton("Right", onKeyAction));
+        arrowsGrid.setMaximumSize(new Dimension(Integer.MAX_VALUE, arrowsGrid.getPreferredSize().height));
+        panel.add(arrowsGrid);
         panel.add(Box.createVerticalStrut(6));
 
         panel.add(sectionLabel("Edit"));
@@ -196,6 +205,18 @@ public class KeysDialog extends UIComponents {
         }
         else if(name.equalsIgnoreCase("erase input")){
         	return "emulator.eraseInput();";
+        }
+        else if(name.equalsIgnoreCase("up")){
+        	return "emulator.up();";
+        }
+        else if(name.equalsIgnoreCase("down")){
+        	return "emulator.down();";
+        }
+        else if(name.equalsIgnoreCase("left")){
+        	return "emulator.left();";
+        }
+        else if(name.equalsIgnoreCase("right")){
+        	return "emulator.right();";
         }
 		return "";
     	
