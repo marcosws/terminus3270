@@ -870,6 +870,10 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
             case "Delete Field" : deleteField(); break;
             case "Erase EOF"    : eraseEOF(); break;
             case "Erase Input"  : eraseInput(); break;
+            case "Up"           : up(); break;
+            case "Down"         : down(); break;
+            case "Left"         : left(); break;
+            case "Right"        : right(); break;
 
             // PF1 .. PF24
             case "PF1"  : pressPF(PFKey.PF1); break;
