@@ -45,6 +45,7 @@ public abstract class ManagerViewerContent extends UIComponents implements IScre
 			        this::handleGetTextByCursorFromViewer,
 			        this::handleSendTextByPositionFromViewer,
 			        this::handleKeyFromViewer,
+			        this::handleSendCommandFromViewer,
 			        this::handleAbortSessionFromViewer);
 			terminalViewer.show();
 			setStatus("Viewer ready");
@@ -94,6 +95,11 @@ public abstract class ManagerViewerContent extends UIComponents implements IScre
 	/** text - Send Only Text */
 	protected void handleSendOnlyTextFromViewer(String text) {
 		
+	}
+
+	/** (command) → resposta do s3270 */
+	protected String handleSendCommandFromViewer(String command) {
+		return "";
 	}
 	
 	protected final void pauseScreenViewer() {

@@ -25,6 +25,7 @@ import javax.swing.SwingUtilities;
 import io.github.marcosws.terminus3270.utils.Utils;
 import io.github.marcosws.terminus3270.viewer.ui.ActionLogPanel;
 import io.github.marcosws.terminus3270.viewer.ui.ActionScriptPanel;
+import io.github.marcosws.terminus3270.viewer.ui.CommandPanel;
 import io.github.marcosws.terminus3270.viewer.ui.CommandsDialog;
 import io.github.marcosws.terminus3270.viewer.ui.KeysDialog;
 import io.github.marcosws.terminus3270.viewer.ui.ScreenPanel;
@@ -52,6 +53,7 @@ public class TerminalViewer extends UIComponents implements ActionListener {
     private ScreenPanel screenPanel;
     private ActionLogPanel actionLogPanel;
     private ActionScriptPanel actionScriptPanel;
+    private CommandPanel commandPanel;
     private StatusBar statusBar;
     
 	public StatusBar getStatusBar() {
@@ -69,6 +71,7 @@ public class TerminalViewer extends UIComponents implements ActionListener {
      * @param onGetText           (field, size, direction) → value
      * @param onGetTextByCursor   (row, col, size) → value
      * @param onKeyAction         nome da tecla: "Enter", "PF3", "PA1"...
+     * @param onSendCommand       command → resposta do s3270
      * @param onAbortSession      encerra sessão + fecha viewer
      */
     public TerminalViewer(Runnable onContinue,
@@ -80,6 +83,7 @@ public class TerminalViewer extends UIComponents implements ActionListener {
             TriFunction<Integer, Integer, Integer, String> onGetTextByCursor,
             TriConsumer<Integer, Integer, String> onSendTextByPosition,
             Consumer<String> onKeyAction,
+            Function<String, String> onSendCommand,
             Runnable onAbortSession) {
     	
     	this.onContinue = onContinue;
@@ -91,6 +95,7 @@ public class TerminalViewer extends UIComponents implements ActionListener {
         actionScriptPanel = new ActionScriptPanel();
         screenPanel = new ScreenPanel();
         statusBar = new StatusBar();
+        commandPanel = new CommandPanel(this, statusBar, actionLogPanel, actionScriptPanel, onSendCommand);
         keysDialog = new KeysDialog(this, actionLogPanel, actionScriptPanel ,statusBar, onKeyAction);
         commandsDialog = new CommandsDialog(
         		this, 
@@ -150,6 +155,7 @@ public class TerminalViewer extends UIComponents implements ActionListener {
         
         tabbedPane.addTab("Log", new JScrollPane(actionLogPanel.getActionLogArea()));
         tabbedPane.addTab("Script", new JScrollPane(actionScriptPanel.getActionScriptArea()));
+        tabbedPane.addTab("Command", commandPanel.getCommandPanel());
         
         footerPanel.add(tabbedPane, BorderLayout.CENTER);
         footerPanel.add(statusBar.getStatusBar(), BorderLayout.SOUTH);
@@ -161,7 +167,7 @@ public class TerminalViewer extends UIComponents implements ActionListener {
         frame.pack();
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocationRelativeTo(null);
-        frame.setSize(740, 720);
+        frame.setSize(740, 730);
         frame.setMinimumSize(new Dimension(700, 600));
         frame.setResizable(true);
         

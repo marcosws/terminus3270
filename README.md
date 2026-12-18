@@ -12,7 +12,7 @@ The two core classes are:
 
 ## Version
 
-- **1.0.2**
+- **1.1.0**
 
 ## Maven Dependency
 
@@ -20,7 +20,7 @@ The two core classes are:
 <dependency>
     <groupId>io.github.marcosws</groupId>
     <artifactId>terminus3270</artifactId>
-    <version>1.0.2</version>
+    <version>1.1.0</version>
 </dependency>
 ```
 
@@ -117,7 +117,7 @@ The Terminal Viewer includes:
 - **Framed Screen Panel with Row/Column Ruler** — displays the terminal screen with 1-based row numbers and a column ruler for locating coordinates quickly.
 - **Commands Window** — interactive panel for `Send Text` (Right/Left/Above/Below Field), `Send Text Only`, `Send Text By Position`, `Get Position` (start of text), `Get Position After` (input position after label), `Get Text`, `Get Text By Position`, and clipboard/selection helpers.
 - **Terminal Keys Window** — clickable buttons for **Navigation** (`Enter`, `Tab`, `Home`, `Backspace`, `Up`, `Down`, `Left`, `Right`), **Edit** (`Clear`, `Reset`, `Delete Field`, `Erase EOF`, `Erase Input`), **PF Keys** (`PF1`–`PF24`), and **PA Keys** (`PA1`–`PA3`).
-- **Log & Script Tabs** — records executed actions and automatically generates ready-to-use `emulator.*` Java statements.
+- **Log, Script & Command Tabs** — records executed actions, automatically generates ready-to-use `emulator.*` Java statements, and provides a **Command** tab to execute raw `s3270` commands via `sendCommand(command)` and inspect their output.
 - **Continue & Abort Session** — resumes `pauseScript()` or aborts execution (closing the session and viewer and throwing `SessionAbortedException`).
 
 ---
