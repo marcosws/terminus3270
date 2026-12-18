@@ -989,5 +989,11 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
     	logger.info("Viewer Send Text Only → text='{}'", text);
     	sendString(text);
     }
+
+    @Override
+    protected String handleSendCommandFromViewer(String command) {
+        logger.info("Viewer SendCommand → command='{}'", command);
+        return sendCommand(command);
+    }
     
 }

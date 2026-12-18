@@ -673,6 +673,18 @@ class S3270EmulatorTest {
 		verify(mockSession).sendCommand("Right()");
 	}
 
+	@Test
+	@DisplayName("handleSendCommandFromViewer should execute sendCommand and return response")
+	void testHandleSendCommandFromViewer() {
+		when(mockSession.sendCommand("Query(ConnectionState)")).thenReturn("data: connected-3270\nok\n");
+		when(mockSession.sendCommand("Ascii()")).thenReturn("ok\n");
+
+		String result = emulator.handleSendCommandFromViewer("Query(ConnectionState)");
+
+		assertEquals("data: connected-3270\nok\n", result);
+		verify(mockSession).sendCommand("Query(ConnectionState)");
+	}
+
 	// ============== INTEGRATION SCENARIO TESTS ==============
 	
 	@Test
