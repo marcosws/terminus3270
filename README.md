@@ -287,3 +287,10 @@ mvn test
 ## Author
 
 Marcos Willian de Souza
+
+## Example Projects
+
+See these projects for examples of how to use `terminus3270`:
+
+- [terminus3270-automation-simple](https://github.com/marcosws/terminus3270-automation-simple)
+- [terminus3270-logging-examples](https://github.com/marcosws/terminus3270-logging-examples)
