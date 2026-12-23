@@ -19,7 +19,7 @@ public class ActionLogPanel extends UIComponents{
 
 	public ActionLogPanel() {
 	   
-        actionLogArea = new JTextArea(10, 84);
+        actionLogArea = new JTextArea(8, 84);
         actionLogArea.setFont(new Font("Monospaced", Font.PLAIN, 11));
         actionLogArea.setEditable(false);
         actionLogArea.setLineWrap(false);

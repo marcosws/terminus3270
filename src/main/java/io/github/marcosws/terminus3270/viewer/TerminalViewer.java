@@ -4,7 +4,10 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Image;
+import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.net.URL;
@@ -21,6 +24,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingUtilities;
+import javax.swing.text.JTextComponent;
 
 import io.github.marcosws.terminus3270.utils.Utils;
 import io.github.marcosws.terminus3270.viewer.ui.ActionLogPanel;
@@ -153,8 +157,11 @@ public class TerminalViewer extends UIComponents implements ActionListener {
 
         JPanel footerPanel = new JPanel(new BorderLayout());
         
+        JScrollPane scriptScrollPane = new JScrollPane(actionScriptPanel.getActionScriptArea());
+        scriptScrollPane.setPreferredSize(calcColsRowsSize(actionScriptPanel.getActionScriptArea(), 84, 8));
+
         tabbedPane.addTab("Log", new JScrollPane(actionLogPanel.getActionLogArea()));
-        tabbedPane.addTab("Script", new JScrollPane(actionScriptPanel.getActionScriptArea()));
+        tabbedPane.addTab("Script", scriptScrollPane);
         tabbedPane.addTab("Command", commandPanel.getCommandPanel());
         
         footerPanel.add(tabbedPane, BorderLayout.CENTER);
@@ -167,7 +174,7 @@ public class TerminalViewer extends UIComponents implements ActionListener {
         frame.pack();
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocationRelativeTo(null);
-        frame.setSize(740, 730);
+        frame.setSize(740, 710);
         frame.setMinimumSize(new Dimension(700, 600));
         frame.setResizable(true);
         
@@ -266,7 +273,15 @@ public class TerminalViewer extends UIComponents implements ActionListener {
 	}
 	
 	
-	
+	private static Dimension calcColsRowsSize(JTextComponent comp, int cols, int rows) {
+	    Font font = comp.getFont();
+	    FontMetrics fm = comp.getFontMetrics(font);
+	    Insets insets = comp.getInsets();
+
+	    int width = cols * fm.charWidth('m') + insets.left + insets.right + 24; // folga para barra vertical
+	    int height = rows * fm.getHeight() + insets.top + insets.bottom + 24; // folga para barra horizontal
+	    return new Dimension(width, height);
+	}
 	
 	
 	
