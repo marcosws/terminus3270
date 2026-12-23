@@ -133,17 +133,17 @@ public class TerminalViewer extends UIComponents implements ActionListener {
         abortButton.addActionListener(this);
         
         commandsButton = createToolbarButton("Commands");
-        commandsButton.setToolTipText("Abre a janela com os comandos do terminal (Send Text, Get Text, etc.)");
+        commandsButton.setToolTipText("Open the window using terminal commands (Send Text, Get Text, etc.)");
         commandsButton.setForeground(new Color(0, 0, 160));
         commandsButton.addActionListener(this);
         
         keysButton = createToolbarButton("Keys");
-        keysButton.setToolTipText("Abre a janela com as teclas PF, PA, Enter, Tab, etc.");
+        keysButton.setToolTipText("Opens the window using the PF, PA, Enter, Tab, etc. keys.");
         keysButton.setForeground(new Color(0, 0, 160));
         keysButton.addActionListener(this);
 
         consoleButton = createToolbarButton("Console");
-        consoleButton.setToolTipText("Abre a janela com as abas Log, Script e Command");
+        consoleButton.setToolTipText("Opens the window with the Log, Script, and Command tabs");
         consoleButton.setForeground(new Color(0, 0, 160));
         consoleButton.addActionListener(this);
 
@@ -186,11 +186,11 @@ public class TerminalViewer extends UIComponents implements ActionListener {
 
 	public void warn(String msg) {
         statusBar.setStatus(msg);
-        JOptionPane.showMessageDialog(frame, msg, "Aviso", JOptionPane.WARNING_MESSAGE);
+        JOptionPane.showMessageDialog(frame, msg, "Warning", JOptionPane.WARNING_MESSAGE);
     }
 
     public void error(String msg) {
-        JOptionPane.showMessageDialog(frame, msg, "Erro", JOptionPane.ERROR_MESSAGE);
+        JOptionPane.showMessageDialog(frame, msg, "Error", JOptionPane.ERROR_MESSAGE);
     }
 
 
@@ -275,7 +275,7 @@ public class TerminalViewer extends UIComponents implements ActionListener {
 
 	private void confirmAndAbortSession() {
         int opt = JOptionPane.showConfirmDialog(frame,
-                "Encerrar a sessão e fechar o viewer?",
+                "Sign out and close the viewer?",
                 "Abort Session",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE);

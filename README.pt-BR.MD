@@ -1,6 +1,6 @@
 # Terminus 3270
 
-> **English version:** [README.md](./README.md)
+> **English version:** [English](./README.md)
 
 [![GitHub Release](https://img.shields.io/github/v/release/marcosws/terminus3270)](https://github.com/marcosws/terminus3270/releases)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.marcosws/terminus3270)](https://central.sonatype.com/artifact/io.github.marcosws/terminus3270)
@@ -123,7 +123,7 @@ session.connect("host", "23");
 emulator.pauseScript();
 ```
 
-![Terminus 3270](./images/terminus3270.png "Terminus 3270")
+![Terminus 3270](./images/terminus3270_main_full.png "Terminus 3270")
 
 O Terminal Viewer inclui:
 - **Painel de Tela com Régua de Linhas e Colunas** — exibe a tela do terminal com numeração de linhas base 1 e régua de colunas para localizar coordenadas rapidamente.

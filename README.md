@@ -1,6 +1,6 @@
 # Terminus 3270
 
-> **Versão em Português:** [README.pt-BR.MD](./README.pt-BR.MD)
+> **Versão em Português:** [Português](./README.pt-BR.MD)
 
 [![GitHub Release](https://img.shields.io/github/v/release/marcosws/terminus3270)](https://github.com/marcosws/terminus3270/releases)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.marcosws/terminus3270)](https://central.sonatype.com/artifact/io.github.marcosws/terminus3270)
@@ -123,7 +123,7 @@ session.connect("host", "23");
 emulator.pauseScript();
 ```
 
-![Terminus 3270](./images/terminus3270.png "Terminus 3270")
+![Terminus 3270](./images/terminus3270_main_full.png "Terminus 3270")
 
 The Terminal Viewer includes:
 - **Framed Screen Panel with Row/Column Ruler** — displays the terminal screen with 1-based row numbers and a column ruler for locating coordinates quickly.

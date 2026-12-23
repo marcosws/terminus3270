@@ -1,6 +1,6 @@
 # Guia de Uso do TerminalViewer
 
-> **English version:** [TERMINALVIEWER.MD](./TERMINALVIEWER.MD)
+> **English version:** [English (Terminal Viewer)](./TERMINALVIEWER.MD)
 
 O **TerminalViewer** é a interface gráfica (Swing) do **terminus3270** usada para inspecionar telas 3270 em tempo real, testar interações manualmente, executar comandos brutos do `s3270` e gerar trechos de código Java prontos para a sua automação.
 
@@ -45,7 +45,7 @@ public class ViewerExample {
 
 Ao iniciar em `VIEWER_MODE`, a janela principal é exibida com a barra superior de ações, a área central da tela 3270 e a barra de status no rodapé.
 
-[imagem: (Visão geral da janela principal do TerminalViewer mostrando os botões no topo, a tela 3270 com régua de colunas/linhas ao centro e a barra de status no rodapé)]
+![Terminus 3270](./images/terminus3270_main_view.png "Terminus 3270")
 
 ### 2.1 Barra superior de botões
 
@@ -55,7 +55,7 @@ Ao iniciar em `VIEWER_MODE`, a janela principal é exibida com a barra superior 
 - **`Console`**: abre a janela separada **Terminal Console** (com o mesmo tamanho da janela principal), contendo as abas **Log**, **Script** e **Command**.
 - **`Abort Session`** *(vermelho)*: exibe uma caixa de diálogo pedindo confirmação para encerrar a sessão e fechar o viewer.
 
-[imagem: (Detalhe da barra superior com os botões "Continue", "Commands", "Keys", "Console" e "Abort Session")]
+![Terminus 3270](./images/terminalviewer_details_button.png "Terminus 3270")
 
 ### 2.2 Tela 3270 com régua e numeração (`ScreenPanel`)
 
@@ -71,7 +71,7 @@ A área central exibe o conteúdo ASCII atual do terminal com fundo preto e font
   - **Sim**: encerra a sessão `s3270`, fecha as janelas auxiliares e interrompe o script pausado lançando `SessionAbortedException`.
   - **Não**: mantém a janela principal e a sessão abertas normalmente.
 
-[imagem: (Caixa de diálogo "Abort Session" perguntando "Encerrar a sessão e fechar o viewer?" com as opções Sim e Não)]
+![Terminus 3270](./images/terminus3270_abort_session_message.png "Terminus 3270")
 
 ---
 
@@ -79,7 +79,7 @@ A área central exibe o conteúdo ASCII atual do terminal com fundo preto e font
 
 Clique no botão **`Commands`** na barra superior para abrir o painel de manipulação de campos e textos.
 
-[imagem: (Clicar no botão "Commands" na janela principal para abrir a janela lateral "Terminal Commands")]
+![Terminus 3270](./images/terminus3270_command_button_click.png "Terminus 3270")
 
 ### 3.1 Campos disponíveis
 
@@ -97,7 +97,7 @@ Clique no botão **`Commands`** na barra superior para abrir o painel de manipul
 - **`Copy Selected To Field (Label)`**: copia o texto selecionado na tela principal para o campo `Field (Label):`.
 - **`Copy Selected To Field (Value)`**: copia o texto selecionado na tela principal para o campo `Field (Value):`.
 
-[imagem: (Selecionar um rótulo na tela 3270 e clicar em "Copy Selected To Field (Label)" na janela "Terminal Commands")]
+![Terminus 3270](./images/terminus3270_cpy_text_field_label.png "Terminus 3270")
 
 ### 3.3 Botões de envio de texto
 
@@ -105,7 +105,7 @@ Clique no botão **`Commands`** na barra superior para abrir o painel de manipul
 - **`Send Text By Field (Label)`**: localiza o rótulo informado em `Field (Label):`, posiciona o cursor conforme o `Direction:` selecionado e envia `Field (Value):` (`emulator.sendTextByLabel(...)`).
 - **`Send Text By Position`**: fica habilitado quando `Row:` e `Col:` estão preenchidos; move o cursor para `(Row, Col)` e envia `Field (Value):` (`emulator.moveAndSendString(row, col, text)`).
 
-[imagem: (Preencher "Field (Label):", "Field (Value):" e "Direction:" e clicar em "Send Text By Field (Label)")]
+![Terminus 3270](./images/terminus3270_cpy_text_field_value.png "Terminus 3270")
 
 ### 3.4 Botões de leitura e localização de posição
 
@@ -115,7 +115,7 @@ Clique no botão **`Commands`** na barra superior para abrir o painel de manipul
 - **`Get Text From Position`**: fica habilitado quando `Row:` e `Col:` estão preenchidos; lê `Size:` caracteres na posição `(Row, Col)` (`emulator.getText(new CursorPosition(row, col), size)`) e coloca o valor em `Field (Value):`.
 - **`Clear Field`s`**: limpa `Field (Label):`, `Field (Value):`, `Row:`, `Col:` e redefine `Size:` para `20`.
 
-[imagem: (Clicar em "Get Position After Field" para preencher "Row:" e "Col:" automaticamente e habilitar "Send Text By Position" e "Get Text From Position")]
+![Terminus 3270](./images/terminus3270_get_position_after_field.png "Terminus 3270")
 
 ---
 
@@ -123,7 +123,7 @@ Clique no botão **`Commands`** na barra superior para abrir o painel de manipul
 
 Clique no botão **`Keys`** na barra superior para abrir o teclado virtual de controle 3270.
 
-[imagem: (Clicar no botão "Keys" na janela principal para abrir a janela lateral "Terminal Keys")]
+![Terminus 3270](./images/terminus3270_main_button_keys.png "Terminus 3270")
 
 Os botões estão organizados em quatro grupos:
 - **Navigation**: `Enter`, `Tab`, `Home`, `Backspace` e grade direcional **`Up`**, **`Down`**, **`Left`**, **`Right`**.
@@ -136,7 +136,7 @@ Ao clicar em qualquer tecla:
 2. A tela principal é atualizada com a resposta do terminal.
 3. A ação é registrada na aba **Log** e a chamada Java correspondente é adicionada na aba **Script**.
 
-[imagem: (Clicar em uma tecla como "Enter", "Up" ou "PF3" na janela "Terminal Keys" e observar a atualização da tela principal)]
+![Terminus 3270](./images/terminus3270_button_key_enter.png "Terminus 3270")
 
 ---
 
@@ -144,21 +144,21 @@ Ao clicar em qualquer tecla:
 
 Clique no botão **`Console`** na barra superior para abrir uma janela separada (com o mesmo tamanho da janela principal) contendo as abas **Log**, **Script** e **Command**. Se você fechar essa janela pelo `X`, o histórico continua sendo gravado e pode ser visualizado novamente ao clicar em **`Console`**.
 
-[imagem: (Clicar no botão "Console" na barra superior para abrir a janela separada "Terminal Console")]
+![Terminus 3270](./images/terminus3270_main_button_console.png "Terminus 3270")
 
 ### 5.1 Aba `Log`
 
 Registra cronologicamente todas as ações disparadas no viewer (teclas enviadas, leituras, envios de texto, comandos brutos, retomada e erros).
 - No topo da aba, clique em **`Copy Log to Clipboard`** para copiar todo o log para a área de transferência.
 
-[imagem: (Aba "Log" dentro de "Terminal Console" exibindo o botão "Copy Log to Clipboard" no topo e os registros com horário)]
+![Terminus 3270](./images/terminus3270_tab_log.png "Terminus 3270")
 
 ### 5.2 Aba `Script`
 
 Gera automaticamente código Java correspondente às interações realizadas nas janelas **Commands**, **Keys** e na aba **Command** (com destaque de sintaxe para métodos do `S3270Emulator` e enums `PFKey`, `PAKey`, `WaitType` e `EmulatorMode`).
 - No topo da aba, clique em **`Copy Script to Clipboard`** para copiar todo o script gerado e colar diretamente no seu projeto Java.
 
-[imagem: (Aba "Script" dentro de "Terminal Console" exibindo o botão "Copy Script to Clipboard" no topo e o código Java gerado com destaque de sintaxe)]
+![Terminus 3270](./images/terminus3270_tab_script.png "Terminus 3270")
 
 ### 5.3 Aba `Command`
 
@@ -167,7 +167,7 @@ Permite testar comandos brutos do protocolo `s3270` diretamente pela interface u
 2. Clique no botão **`Send Command`** (ou pressione **Enter** no campo de texto).
 3. O retorno completo do `s3270` é exibido na área de texto abaixo, e a chamada `emulator.sendCommand("...");` é registrada na aba **Script**.
 
-[imagem: (Aba "Command" dentro de "Terminal Console" com um comando digitado no campo de texto, clique no botão "Send Command" e o resultado exibido na área de texto)]
+![Terminus 3270](./images/terminus3270_tab_command.png "Terminus 3270")
 
 ---
 
