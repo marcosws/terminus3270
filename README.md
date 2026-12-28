@@ -7,6 +7,8 @@
 [![License](https://img.shields.io/github/license/marcosws/terminus3270)](LICENSE)
 ![Java](https://img.shields.io/badge/Java-11%2B-ED8B00?logo=openjdk&logoColor=white)
 [![CI](https://img.shields.io/github/actions/workflow/status/marcosws/terminus3270/ci.yml?branch=master)](https://github.com/marcosws/terminus3270/actions)
+[![Coverage](.github/badges/jacoco.svg)](https://github.com/marcosws/terminus3270/actions)
+[![Branches](.github/badges/branches.svg)](https://github.com/marcosws/terminus3270/actions)
 ![Last Commit](https://img.shields.io/github/last-commit/marcosws/terminus3270)
 
 
@@ -61,7 +63,7 @@ public class Main {
         try (S3270Session session = new S3270Session()) {
             S3270Emulator emulator = new S3270Emulator(session);
 
-            session.connect("host", "23");
+            session.connect("host", "23"); // option: emulator.getSession().connect("host", "23");
 
             // Send text to a field identified by its label
             emulator.sendTextByLabel("Username:", "admin");
@@ -73,7 +75,8 @@ public class Main {
             emulator.waitForText("Welcome", 5000);
             System.out.println("Login successful!");
 
-            session.disconnect();
+            session.disconnect(); // Option: emulator.getSession().disconnect();
+            session.close();      // Option: emulator.getSession().close();
         } catch (S3270SessionException | S3270EmulatorException e) {
             System.err.println("Error interacting with the 3270 terminal: " + e.getMessage());
         }
@@ -107,7 +110,7 @@ S3270Session session = new S3270Session(
 
 ## Terminal Viewer (`VIEWER_MODE`)
 
-> **Full guide:** See [TERMINALVIEWER.MD](./TERMINALVIEWER.MD) ([Português](./TERMINALVIEWER.pt-BR.MD)) for detailed instructions on every window, button, and tab.
+> **Full guide:** See [Terminal Viewer](./TERMINALVIEWER.MD) for detailed instructions on every window, button, and tab.
 
 Open the interactive Swing viewer by passing `EmulatorMode.VIEWER_MODE` to `S3270Emulator`:
 

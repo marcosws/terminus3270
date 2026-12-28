@@ -61,7 +61,7 @@ public class Main {
         try (S3270Session session = new S3270Session()) {
             S3270Emulator emulator = new S3270Emulator(session);
 
-            session.connect("host", "23");
+            session.connect("host", "23"); // Opção: emulator.getSession().connect("host", "23");
 
             // Envia texto para um campo identificado pelo rótulo
             emulator.sendTextByLabel("Username:", "admin");
@@ -73,7 +73,8 @@ public class Main {
             emulator.waitForText("Welcome", 5000);
             System.out.println("Login realizado com sucesso!");
 
-            session.disconnect();
+            session.disconnect();  // option: emulator.getSession().disconnect();
+            session.close();       // option: emulator.getSession().close();
         } catch (S3270SessionException | S3270EmulatorException e) {
             System.err.println("Erro ao interagir com o terminal 3270: " + e.getMessage());
         }
@@ -107,7 +108,7 @@ S3270Session session = new S3270Session(
 
 ## Terminal Viewer (`VIEWER_MODE`)
 
-> **Guia completo:** Veja [TERMINALVIEWER.pt-BR.MD](./TERMINALVIEWER.pt-BR.MD) ([English](./TERMINALVIEWER.MD)) para instruções detalhadas sobre cada janela, botão e aba.
+> **Guia completo:** Veja [Terminal Viewer](./TERMINALVIEWER.pt-BR.MD) para instruções detalhadas sobre cada janela, botão e aba.
 
 Abra o visualizador interativo em Swing passando `EmulatorMode.VIEWER_MODE` para `S3270Emulator`:
 

@@ -1,4 +1,4 @@
-# Continuous Integration for mf3270
+# Continuous Integration for Terminus 3270
 # This workflow runs unit tests on every push and allows manual trigger (on demand)
 
 name: Java CI with Maven
@@ -22,8 +22,34 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Build with Maven
-      run: mvn -B package --file pom.xml
+#    - name: Build with Maven
+#      run: mvn -B package --file pom.xml
+#
+#    - name: Run unit tests
+#      run: mvn test
 
-    - name: Run unit tests
-      run: mvn test
+    - name: Build, test and verify coverage
+      run: mvn -B verify --file pom.xml
+
+    - name: Generate JaCoCo Badge
+      id: jacoco
+      uses: cicirello/jacoco-badge-generator@v2
+      with:
+        jacoco-csv-file: target/site/jacoco/jacoco.csv
+        generate-branches-badge: true          # gera também a badge de branches
+
+    - name: Commit and push coverage badges
+      uses: EndBug/add-and-commit@v9
+      with:
+        default_author: github_actions
+        message: 'Update coverage badges [skip ci]'
+        add: '.github/badges/*.svg'
+
+    - name: Upload JaCoCo coverage report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: jacoco-report
+        path: target/site/jacoco/
+
+

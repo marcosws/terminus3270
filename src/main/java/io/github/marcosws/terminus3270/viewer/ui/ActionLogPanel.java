@@ -16,7 +16,10 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
 
-public class ActionLogPanel extends UIComponents{
+public class ActionLogPanel extends UIComponents {
+	
+    private static final String FONT_TYPE_LINUX = "Monospaced";
+    private static final String FONT_TYPE_WINDOWS = "Consolas";
 	
     private final JPanel logPanel;
     private final JButton copyLogButton;
@@ -54,8 +57,11 @@ public class ActionLogPanel extends UIComponents{
 		copyLogButton.addActionListener(e -> copyLogToClipboard());
 		topPanel.add(copyLogButton);
 
+        String osName = System.getProperty("os.name").toLowerCase();
+        String fontType = (osName.contains("win") ? FONT_TYPE_WINDOWS : FONT_TYPE_LINUX);
+		
         actionLogArea = new JTextArea(8, 84);
-        actionLogArea.setFont(new Font("Monospaced", Font.PLAIN, 11));
+        actionLogArea.setFont(new Font(fontType, Font.PLAIN, 11));
         actionLogArea.setEditable(false);
         actionLogArea.setLineWrap(false);
         actionLogArea.setFocusable(true);

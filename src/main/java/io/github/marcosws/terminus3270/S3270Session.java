@@ -175,8 +175,8 @@ public class S3270Session implements AutoCloseable {
     /**
 	 * Connects to an s3270 session at the specified host and port by starting the s3270 process and sending the appropriate connect command.
 	 * It initializes the I/O streams for communication with the process and returns the response from the s3270 process after sending the connect command.
-	 * @param host The hostname or IP address of the s3270 session to connect to
-	 * @param port The port number of the s3270 session to connect to
+	 * @param host (String) The hostname or IP address of the s3270 session to connect to
+	 * @param port (String) The port number of the s3270 session to connect to
 	 * @return The response from the s3270 process after sending the connect command
 	 * @throws S3270SessionException If there is an error starting the s3270
 	 * process or if there is an error sending the connect command
@@ -202,6 +202,38 @@ public class S3270Session implements AutoCloseable {
 		reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
 		
         return sendCommand("connect(" + host + ":" + port + ")");
+	}
+    
+    /**
+	 * Connects to an s3270 session at the specified host and port by starting the s3270 process and sending the appropriate connect command.
+	 * It initializes the I/O streams for communication with the process and returns the response from the s3270 process after sending the connect command.
+	 * @param host (String) The hostname or IP address of the s3270 session to connect to
+	 * @param port (Integer) The port number of the s3270 session to connect to
+	 * @return The response from the s3270 process after sending the connect command
+	 * @throws S3270SessionException If there is an error starting the s3270
+	 * process or if there is an error sending the connect command
+	 * @see #checkSession() for ensuring the session is properly initialized before performing operations
+	 * @see #sendCommand(String) for sending commands to the s3270 process
+	 * @see #close() for properly closing the session and releasing resources
+	 */
+    public String connect(String host, Integer port) {
+        return this.connect(host, String.valueOf(port));
+	}
+    
+    /**
+	 * Connects to an s3270 session at the specified host and port by starting the s3270 process and sending the appropriate connect command.
+	 * It initializes the I/O streams for communication with the process and returns the response from the s3270 process after sending the connect command.
+	 * @param host (String) The hostname or IP address of the s3270 session to connect to
+	 * @param port (Long) The port number of the s3270 session to connect to
+	 * @return The response from the s3270 process after sending the connect command
+	 * @throws S3270SessionException If there is an error starting the s3270
+	 * process or if there is an error sending the connect command
+	 * @see #checkSession() for ensuring the session is properly initialized before performing operations
+	 * @see #sendCommand(String) for sending commands to the s3270 process
+	 * @see #close() for properly closing the session and releasing resources
+	 */
+    public String connect(String host, Long port) {
+        return this.connect(host, String.valueOf(port));
 	}
     
     /**
