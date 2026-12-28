@@ -25,7 +25,7 @@ The two core classes are:
 
 ## Version
 
-- **1.1.0**
+- **1.1.1**
 
 ## Maven Dependency
 
@@ -33,7 +33,7 @@ The two core classes are:
 <dependency>
     <groupId>io.github.marcosws</groupId>
     <artifactId>terminus3270</artifactId>
-    <version>1.1.0</version>
+    <version>1.1.1</version>
 </dependency>
 ```
 

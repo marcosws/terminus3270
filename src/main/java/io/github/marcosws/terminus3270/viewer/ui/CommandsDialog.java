@@ -226,7 +226,7 @@ public class CommandsDialog extends UIComponents implements ActionListener {
     
     private static final int PANEL_WIDTH = 220;
 
-    private JPanel createCommandsPanel() {
+    JPanel createCommandsPanel() {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(BorderFactory.createCompoundBorder(
@@ -323,7 +323,7 @@ public class CommandsDialog extends UIComponents implements ActionListener {
 		
 		if(event.getSource().equals(copyButton)) {
             String screenText = screenPanel.getAreaScreen().getText();
-            Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
+            Clipboard clipboard = getSystemClipboard();
             clipboard.setContents(new StringSelection(screenText), null);
             actionLogPanel.recordAction("Copy Text", "screenCopied=true; chars=" + screenText.length());
             statusBar.setStatus("Screen copied to clipboard");
@@ -607,6 +607,78 @@ public class CommandsDialog extends UIComponents implements ActionListener {
         	terminalViewer.warn(name + " deve ser um número positivo.");
             return null;
         }
+    }
+
+    Clipboard getSystemClipboard() {
+        return Toolkit.getDefaultToolkit().getSystemClipboard();
+    }
+
+    JButton getCopySelectedToFieldButton() {
+        return copySelectedToFieldButton;
+    }
+
+    JButton getCopySelectedToTextButton() {
+        return copySelectedToTextButton;
+    }
+
+    JButton getCopyButton() {
+        return copyButton;
+    }
+
+    JButton getSendTextOnlyButton() {
+        return sendTextOnlyButton;
+    }
+
+    JButton getSendTextByFieldButton() {
+        return sendTextByFieldButton;
+    }
+
+    JButton getSendTextByPositionButton() {
+        return sendTextByPositionButton;
+    }
+
+    JButton getGetPositionButton() {
+        return getPositionButton;
+    }
+
+    JButton getGetPositionAfterFieldButton() {
+        return getPositionAfterFieldButton;
+    }
+
+    JButton getGetTextButton() {
+        return getTextButton;
+    }
+
+    JButton getGetTextByPositionButton() {
+        return getTextByPositionButton;
+    }
+
+    JButton getClearFieldsButton() {
+        return clearFieldsButton;
+    }
+
+    JTextField getFieldLabel() {
+        return fieldLabel;
+    }
+
+    JTextField getFieldValue() {
+        return fieldValue;
+    }
+
+    JComboBox<String> getDirectionCombo() {
+        return directionCombo;
+    }
+
+    JTextField getSizeField() {
+        return sizeField;
+    }
+
+    JTextField getRowField() {
+        return rowField;
+    }
+
+    JTextField getColField() {
+        return colField;
     }
 	
 }
