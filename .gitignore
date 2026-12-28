@@ -43,3 +43,6 @@ Thumbs.db
 # User-specific
 *.local
 *.tmp
+
+# Coverage badges
+.github/badges/
