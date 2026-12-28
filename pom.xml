@@ -169,7 +169,70 @@
           <waitUntil>published</waitUntil>
         </configuration>
       </plugin>
-    </plugins>
-  </build>
-  
+
+	<!-- ==== JaCoCo ================================-->
+	<!-- Garante compatibilidade com JUnit 5 -->
+	<plugin>
+	  <groupId>org.apache.maven.plugins</groupId>
+	  <artifactId>maven-surefire-plugin</artifactId>
+	  <version>3.5.2</version>
+	</plugin>
+	
+	<plugin>
+	  <groupId>org.jacoco</groupId>
+	  <artifactId>jacoco-maven-plugin</artifactId>
+	  <version>0.8.13</version>
+	  <executions>
+	    <!-- 1. Prepara o agente antes dos testes -->
+	    <execution>
+	      <id>prepare-agent</id>
+	      <goals>
+	        <goal>prepare-agent</goal>
+	      </goals>
+	    </execution>
+	
+	    <!-- 2. Gera o relatório (HTML + XML + CSV) -->
+	    <execution>
+	      <id>report</id>
+	      <phase>verify</phase>
+	      <goals>
+	        <goal>report</goal>
+	      </goals>
+	      <configuration>
+	        <!-- Garante que o CSV seja gerado (necessário para a badge) -->
+	        <formats>
+	          <format>HTML</format>
+	          <format>XML</format>
+	          <format>CSV</format>
+	        </formats>
+	      </configuration>
+	    </execution>
+	
+	    <!-- 3. Valida a meta mínima de cobertura -->
+	    <execution>
+	      <id>jacoco-check</id>
+	      <phase>verify</phase>
+	      <goals>
+	        <goal>check</goal>
+	      </goals>
+	      <configuration>
+	        <rules>
+	          <rule>
+	            <element>BUNDLE</element>
+	            <limits>
+	              <limit>
+	                <counter>LINE</counter>
+	                <value>COVEREDRATIO</value>
+	                <minimum>0.30</minimum>
+	              </limit>
+	            </limits>
+	          </rule>
+	        </rules>
+	      </configuration>
+	    </execution>
+	  </executions>
+	</plugin>
+ </plugins>
+  	</build>
+ 
 </project>

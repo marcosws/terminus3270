@@ -1,10 +1,14 @@
 # Terminus 3270
 
+> **Versão em Português:** [Português](./README.pt-BR.MD)
+
 [![GitHub Release](https://img.shields.io/github/v/release/marcosws/terminus3270)](https://github.com/marcosws/terminus3270/releases)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.marcosws/terminus3270)](https://central.sonatype.com/artifact/io.github.marcosws/terminus3270)
 [![License](https://img.shields.io/github/license/marcosws/terminus3270)](LICENSE)
 ![Java](https://img.shields.io/badge/Java-11%2B-ED8B00?logo=openjdk&logoColor=white)
 [![CI](https://img.shields.io/github/actions/workflow/status/marcosws/terminus3270/ci.yml?branch=master)](https://github.com/marcosws/terminus3270/actions)
+[![Coverage](.github/badges/jacoco.svg)](https://github.com/marcosws/terminus3270/actions)
+[![Branches](.github/badges/branches.svg)](https://github.com/marcosws/terminus3270/actions)
 ![Last Commit](https://img.shields.io/github/last-commit/marcosws/terminus3270)
 
 
@@ -59,7 +63,7 @@ public class Main {
         try (S3270Session session = new S3270Session()) {
             S3270Emulator emulator = new S3270Emulator(session);
 
-            session.connect("host", "23");
+            session.connect("host", "23"); // option: emulator.getSession().connect("host", "23");
 
             // Send text to a field identified by its label
             emulator.sendTextByLabel("Username:", "admin");
@@ -71,7 +75,8 @@ public class Main {
             emulator.waitForText("Welcome", 5000);
             System.out.println("Login successful!");
 
-            session.disconnect();
+            session.disconnect(); // Option: emulator.getSession().disconnect();
+            session.close();      // Option: emulator.getSession().close();
         } catch (S3270SessionException | S3270EmulatorException e) {
             System.err.println("Error interacting with the 3270 terminal: " + e.getMessage());
         }
@@ -105,6 +110,8 @@ S3270Session session = new S3270Session(
 
 ## Terminal Viewer (`VIEWER_MODE`)
 
+> **Full guide:** See [Terminal Viewer](./TERMINALVIEWER.MD) for detailed instructions on every window, button, and tab.
+
 Open the interactive Swing viewer by passing `EmulatorMode.VIEWER_MODE` to `S3270Emulator`:
 
 ```java
@@ -119,13 +126,13 @@ session.connect("host", "23");
 emulator.pauseScript();
 ```
 
-![Terminus 3270](./images/terminus3270.png "Terminus 3270")
+![Terminus 3270](./images/terminus3270_main_full.png "Terminus 3270")
 
 The Terminal Viewer includes:
 - **Framed Screen Panel with Row/Column Ruler** — displays the terminal screen with 1-based row numbers and a column ruler for locating coordinates quickly.
 - **Commands Window** — interactive panel for `Send Text` (Right/Left/Above/Below Field), `Send Text Only`, `Send Text By Position`, `Get Position` (start of text), `Get Position After` (input position after label), `Get Text`, `Get Text By Position`, and clipboard/selection helpers.
 - **Terminal Keys Window** — clickable buttons for **Navigation** (`Enter`, `Tab`, `Home`, `Backspace`, `Up`, `Down`, `Left`, `Right`), **Edit** (`Clear`, `Reset`, `Delete Field`, `Erase EOF`, `Erase Input`), **PF Keys** (`PF1`–`PF24`), and **PA Keys** (`PA1`–`PA3`).
-- **Log, Script & Command Tabs** — records executed actions, automatically generates ready-to-use `emulator.*` Java statements, and provides a **Command** tab to execute raw `s3270` commands via `sendCommand(command)` and inspect their output.
+- **Console Window (`Log`, `Script` & `Command` Tabs)** — opened in a separate window via the **Console** button (matching the main window size) to record executed actions, generate `emulator.*` Java statements, and execute raw `s3270` commands via `sendCommand(command)`.
 - **Continue & Abort Session** — resumes `pauseScript()` or aborts execution (closing the session and viewer and throwing `SessionAbortedException`).
 
 ---

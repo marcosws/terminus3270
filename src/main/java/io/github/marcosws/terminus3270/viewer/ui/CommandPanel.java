@@ -71,18 +71,22 @@ public class CommandPanel extends UIComponents {
 		inputPanel.add(commandField, BorderLayout.CENTER);
 		inputPanel.add(sendCommandButton, BorderLayout.EAST);
 
-		resultArea = new JTextArea(8, 84);
-		resultArea.setFont(new Font("Monospaced", Font.PLAIN, 11));
+		resultArea = new JTextArea(6, 84);
+		resultArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
 		resultArea.setEditable(false);
 		resultArea.setLineWrap(false);
 		resultArea.setFocusable(true);
-		resultArea.setBackground(new Color(245, 247, 250));
+		resultArea.setBackground(Color.BLACK);   // new Color(245, 247, 250)
+		resultArea.setForeground(Color.ORANGE);
 		resultArea.setBorder(BorderFactory.createCompoundBorder(
 				BorderFactory.createMatteBorder(1, 0, 0, 0, Color.GRAY),
 				BorderFactory.createEmptyBorder(4, 8, 4, 8)));
 
 		commandPanel.add(inputPanel, BorderLayout.NORTH);
 		commandPanel.add(new JScrollPane(resultArea), BorderLayout.CENTER);
+		
+        //areaScreen.setBackground(Color.BLACK);
+        //areaScreen.setForeground(Color.CYAN);
 	}
 
 	/**
