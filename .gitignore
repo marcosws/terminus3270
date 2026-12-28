@@ -44,5 +44,3 @@ Thumbs.db
 *.local
 *.tmp
 
-# Coverage badges
-.github/badges/
