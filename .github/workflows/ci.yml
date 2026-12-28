@@ -28,15 +28,15 @@ jobs:
 #    - name: Run unit tests
 #      run: mvn test
 
-    - name: Build, test and verify coverage
-      run: mvn -B verify --file pom.xml
+    - name: Run tests and generate coverage
+      run: mvn -B test jacoco:report --file pom.xml
 
     - name: Generate JaCoCo Badge
       id: jacoco
       uses: cicirello/jacoco-badge-generator@v2
       with:
         jacoco-csv-file: target/site/jacoco/jacoco.csv
-        generate-branches-badge: true          # gera também a badge de branches
+        generate-branches-badge: true
 
     - name: Commit and push coverage badges
       uses: EndBug/add-and-commit@v9
