@@ -88,11 +88,37 @@ public class TerminalViewer extends UIComponents implements ActionListener {
             Consumer<String> onKeyAction,
             Function<String, String> onSendCommand,
             Runnable onAbortSession) {
+        this(new JFrame("Terminus 3270 - Terminal Viewer"),
+                onContinue,
+                onSendText,
+                onSendTextOnly,
+                onGetCursor,
+                onGetPositionAfterField,
+                onGetText,
+                onGetTextByCursor,
+                onSendTextByPosition,
+                onKeyAction,
+                onSendCommand,
+                onAbortSession);
+    }
+
+    TerminalViewer(JFrame frame,
+            Runnable onContinue,
+            TriConsumer<String, String, String> onSendText,
+            Consumer<String> onSendTextOnly,
+            Function<String, String> onGetCursor,
+            Function<String, String> onGetPositionAfterField,
+            TriFunction<String, Integer, String, String> onGetText,
+            TriFunction<Integer, Integer, Integer, String> onGetTextByCursor,
+            TriConsumer<Integer, Integer, String> onSendTextByPosition,
+            Consumer<String> onKeyAction,
+            Function<String, String> onSendCommand,
+            Runnable onAbortSession) {
     	
     	this.onContinue = onContinue;
     	this.onAbortSession = onAbortSession;
 
-        frame = new JFrame("Terminus 3270 - Terminal Viewer");
+        this.frame = frame;
         statusBar = new StatusBar();
         actionLogPanel = new ActionLogPanel(statusBar);
         screenPanel = new ScreenPanel();
@@ -168,8 +194,9 @@ public class TerminalViewer extends UIComponents implements ActionListener {
         frame.add(footerPanel, BorderLayout.SOUTH);
 
         frame.pack();
-        int frameWidth = Math.max(740, frame.getPreferredSize().width);
-        int frameHeight = Math.max(540, frame.getPreferredSize().height);
+        Dimension preferred = frame.getPreferredSize();
+        int frameWidth = Math.max(740, preferred != null ? preferred.width : 0);
+        int frameHeight = Math.max(540, preferred != null ? preferred.height : 0);
         frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         frame.addWindowListener(new WindowAdapter() {
             @Override
@@ -186,11 +213,63 @@ public class TerminalViewer extends UIComponents implements ActionListener {
 
 	public void warn(String msg) {
         statusBar.setStatus(msg);
-        JOptionPane.showMessageDialog(frame, msg, "Warning", JOptionPane.WARNING_MESSAGE);
+        showMessageDialog(msg, "Warning", JOptionPane.WARNING_MESSAGE);
     }
 
     public void error(String msg) {
-        JOptionPane.showMessageDialog(frame, msg, "Error", JOptionPane.ERROR_MESSAGE);
+        showMessageDialog(msg, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    void showMessageDialog(String msg, String title, int messageType) {
+        JOptionPane.showMessageDialog(frame, msg, title, messageType);
+    }
+
+    int showAbortConfirmDialog() {
+        return JOptionPane.showConfirmDialog(frame,
+                "Sign out and close the viewer?",
+                "Abort Session",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+    }
+
+    JButton getContinueButton() {
+        return continueButton;
+    }
+
+    JButton getAbortButton() {
+        return abortButton;
+    }
+
+    JButton getKeysButton() {
+        return keysButton;
+    }
+
+    JButton getCommandsButton() {
+        return commandsButton;
+    }
+
+    JButton getConsoleButton() {
+        return consoleButton;
+    }
+
+    ScreenPanel getScreenPanel() {
+        return screenPanel;
+    }
+
+    ActionLogPanel getActionLogPanel() {
+        return actionLogPanel;
+    }
+
+    void setKeysDialog(KeysDialog keysDialog) {
+        this.keysDialog = keysDialog;
+    }
+
+    void setCommandsDialog(CommandsDialog commandsDialog) {
+        this.commandsDialog = commandsDialog;
+    }
+
+    void setConsoleDialog(ConsoleDialog consoleDialog) {
+        this.consoleDialog = consoleDialog;
     }
 
 
@@ -274,11 +353,7 @@ public class TerminalViewer extends UIComponents implements ActionListener {
 	}
 
 	private void confirmAndAbortSession() {
-        int opt = JOptionPane.showConfirmDialog(frame,
-                "Sign out and close the viewer?",
-                "Abort Session",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.WARNING_MESSAGE);
+        int opt = showAbortConfirmDialog();
         if (opt == JOptionPane.YES_OPTION) {
             try {
                 onAbortSession.run();

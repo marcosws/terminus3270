@@ -92,7 +92,7 @@
 	
   </dependencies>
   
-    <build>
+  <build>
     <plugins>
       <!-- Compilação Java 11 -->
       <plugin>
@@ -233,6 +233,6 @@
 	  </executions>
 	</plugin>
  </plugins>
-  	</build>
+</build>
  
 </project>

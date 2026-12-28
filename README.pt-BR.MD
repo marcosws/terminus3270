@@ -6,8 +6,10 @@
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.marcosws/terminus3270)](https://central.sonatype.com/artifact/io.github.marcosws/terminus3270)
 [![License](https://img.shields.io/github/license/marcosws/terminus3270)](LICENSE)
 ![Java](https://img.shields.io/badge/Java-11%2B-ED8B00?logo=openjdk&logoColor=white)
-[![CI](https://img.shields.io/github/actions/workflow/status/marcosws/terminus3270/ci.yml?branch=master)](https://github.com/marcosws/terminus3270/actions)
 ![Last Commit](https://img.shields.io/github/last-commit/marcosws/terminus3270)
+[![CI](https://img.shields.io/github/actions/workflow/status/marcosws/terminus3270/ci.yml?branch=master)](https://github.com/marcosws/terminus3270/actions)
+[![Coverage](https://raw.githubusercontent.com/marcosws/terminus3270/master/.github/badges/jacoco.svg)](https://github.com/marcosws/terminus3270/actions)
+[![Branches](https://raw.githubusercontent.com/marcosws/terminus3270/master/.github/badges/branches.svg)](https://github.com/marcosws/terminus3270/actions)
 
 
 Biblioteca Java para automação e interação com terminais IBM 3270 via `s3270` (`x3270`), utilizando comandos de alto nível para simplificar testes e integrações com mainframes e sistemas legados.
@@ -22,7 +24,7 @@ As duas classes principais são:
 
 ## Versão
 
-- **1.1.0**
+- **1.1.1**
 
 ## Dependência Maven
 
@@ -30,7 +32,7 @@ As duas classes principais são:
 <dependency>
     <groupId>io.github.marcosws</groupId>
     <artifactId>terminus3270</artifactId>
-    <version>1.1.0</version>
+    <version>1.1.1</version>
 </dependency>
 ```
 
