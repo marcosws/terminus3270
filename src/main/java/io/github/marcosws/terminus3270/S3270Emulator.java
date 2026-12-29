@@ -394,7 +394,11 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 		logger.info("Waiting for text '{}' to appear on the screen with timeout of {} milliseconds", text, timeoutMillis);
 	    long start = System.currentTimeMillis();
 	    while (System.currentTimeMillis() - start < timeoutMillis) {
-	        if (asciiScreen().contains(text)) {
+	    	
+	        if (asciiScreen()
+	        		.replaceFirst("ok\\s*$","")
+					.replaceFirst("error\\s*$","")
+					.contains(text)) {
 	            return;
 	        }
 	        sleep(200);
@@ -662,7 +666,7 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 		}
 
 		logger.info("Getting text from the screen starting from position (row: {}, col: {}) with size {}", position.getRow(), position.getCol(), sizeText);
-		String screen = asciiScreen();
+		String screen = asciiScreen().replaceFirst("ok\\s*$","").replaceFirst("error\\s*$","");
 		String[] lines = screen.split("\\n");
 		
 		for (int i = 0; i < lines.length; i++) {
@@ -710,7 +714,7 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	public String getTextFromField(String field, int sizeText) {
 		logger.info("Getting text from the screen based on field '{}' with size {}", field, sizeText);
 		CursorPosition position;
-		Optional<CursorPosition> posOpt = getPositionStartField(asciiScreen(), field);
+		Optional<CursorPosition> posOpt = getPositionStartField(asciiScreen().replaceFirst("ok\\s*$","").replaceFirst("error\\s*$",""), field);
 		if(posOpt.isPresent()) 
 			position = new CursorPosition(posOpt.get().getRow(), posOpt.get().getCol() + field.length() + 1);
 		else
@@ -729,7 +733,7 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	public String getTextBeforeField(String field, int sizeText) {
 		logger.info("Getting text from the screen before field '{}' with size {}", field, sizeText);
 
-		Optional<CursorPosition> posOpt = getPositionStartField(asciiScreen(), field);
+		Optional<CursorPosition> posOpt = getPositionStartField(asciiScreen().replaceFirst("ok\\s*$","").replaceFirst("error\\s*$",""), field);
 		if (posOpt.isEmpty()) {
 			throw new S3270EmulatorException("Field '" + field + "' not found in screen.");
 		}
@@ -761,7 +765,7 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	 */
 	public String getTextBelowField(String field, int sizeText, int offsetRow) {
 		logger.info("Getting text from the screen below field '{}' with size {} and row offset {}", field, sizeText, offsetRow);
-		Optional<CursorPosition> posOpt = getPositionStartField(asciiScreen(), field);
+		Optional<CursorPosition> posOpt = getPositionStartField(asciiScreen().replaceFirst("ok\\s*$","").replaceFirst("error\\s*$",""), field);
 		if (posOpt.isEmpty()) {
 			throw new S3270EmulatorException("Field '" + field + "' not found in screen.");
 		}
@@ -788,7 +792,7 @@ public class S3270Emulator extends ManagerViewerContent implements IControlListe
 	public String getTextAboveField(String field, int sizeText, int offsetRow) {
 		logger.info("Getting text from the screen above field '{}' with size {} and row offset {}", field, sizeText, offsetRow);
 
-		Optional<CursorPosition> posOpt = getPositionStartField(asciiScreen(), field);
+		Optional<CursorPosition> posOpt = getPositionStartField(asciiScreen().replaceFirst("ok\\s*$","").replaceFirst("error\\s*$",""), field);
 		if (posOpt.isEmpty()) {
 			throw new S3270EmulatorException("Field '" + field + "' not found in screen.");
 		}

@@ -454,7 +454,7 @@ public class CommandsDialog extends UIComponents implements ActionListener {
 
                 statusBar.setStatus("Position → Row: " + rowValue + "  Col: " + colValue + "  Size: " + fieldSize);
                 actionLogPanel.recordAction("Get Position", "field='" + field + "'; startPosition='row=" + rowValue + ", col=" + colValue + "'; text='" + normalized + "'; size=" + fieldSize);
-                actionScriptPanel.recordScript("Optional<CursorPosition> posOpt = emulator.getPositionStartField(getScreen(), \"{1}\");\n".replace("{1}", field)
+                actionScriptPanel.recordScript("Optional<CursorPosition> posOpt = emulator.getPositionStartField(emulator.getScreen(), \"{1}\");\n".replace("{1}", field)
                 		+ "if (posOpt.isEmpty()) {\n"
                 		+ "    throw new S3270EmulatorException(\"Field not found in screen.\");\n"
                 		+ "}\n"
@@ -558,7 +558,7 @@ public class CommandsDialog extends UIComponents implements ActionListener {
                 statusBar.setStatus("Position After Field → Row: " + rowValue + "  Col: " + colValue);
                 actionLogPanel.recordAction("Get Position After Field",
                         "field='" + field + "'; position='row=" + rowValue + ", col=" + colValue + "'");
-                actionScriptPanel.recordScript("Optional<CursorPosition> posOpt = emulator.getPositionField(getScreen(), \"{1}\");\n".replace("{1}", field)
+                actionScriptPanel.recordScript("Optional<CursorPosition> posOpt = emulator.getPositionField(emulator.getScreen(), \"{1}\");\n".replace("{1}", field)
                 		+ "if (posOpt.isEmpty()) {\n"
                 		+ "    throw new S3270EmulatorException(\"Field not found in screen.\");\n"
                 		+ "}\n"
