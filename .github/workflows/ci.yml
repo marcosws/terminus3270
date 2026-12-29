@@ -8,12 +8,11 @@ on:
     branches: [ "main", "master", "develop" ]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
     - name: Checkout repository
@@ -24,94 +23,31 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: '17'
+        cache: 'maven'
 
-#    - name: Build with Maven
-#      run: mvn -B package --file pom.xml
-#
-#    - name: Run unit tests
-#      run: mvn test
+    - name: Run tests and generate coverage
+      run: mvn -B test jacoco:report --file pom.xml
 
-     - name: Run tests and generate coverage
-        run: mvn -B test jacoco:report --file pom.xml
+    - name: Generate JaCoCo Badge
+      id: jacoco
+      uses: cicirello/jacoco-badge-generator@v2
+      with:
+        jacoco-csv-file: target/site/jacoco/jacoco.csv
+        generate-branches-badge: true
 
-      - name: Generate JaCoCo Badge
-        id: jacoco
-        uses: cicirello/jacoco-badge-generator@v2
-        with:
-          jacoco-csv-file: target/site/jacoco/jacoco.csv
-          generate-branches-badge: true
+    - name: Upload JaCoCo coverage report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: jacoco-report
+        path: target/site/jacoco/
 
-      - name: Upload JaCoCo coverage report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: jacoco-report
-          path: target/site/jacoco/
-
-      - name: Publish badges to master only
-        if: success()
-        run: |
-          if [ ! -d .github/badges ]; then
-            echo "Pasta .github/badges não encontrada."
-            exit 0
-          fi
-
-          git fetch origin master
-          git worktree add --detach /tmp/master-badges origin/master
-          mkdir -p /tmp/master-badges/.github/badges
-          cp -f .github/badges/*.svg /tmp/master-badges/.github/badges/
-
-          (
-            cd /tmp/master-badges
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -f .github/badges/*.svg
-
-            if git diff --cached --quiet; then
-              echo "Sem alterações nos badges."
-            else
-              git commit -m "Update coverage badges [skip ci]"
-              git push origin HEAD:master
-            fi
-          )
-
-          git worktree remove --force /tmp/master-badges
-
-
-
-
-
-#    - name: Run tests and generate coverage
-#      run: mvn -B test jacoco:report --file pom.xml
-#
-#    - name: Generate JaCoCo Badge
-#      id: jacoco
-#      uses: cicirello/jacoco-badge-generator@v2
-#      with:
-#        jacoco-csv-file: target/site/jacoco/jacoco.csv
-#        generate-branches-badge: true
-#
-#    - name: Commit and push coverage badges
-#      uses: EndBug/add-and-commit@v9
-#      with:
-#        default_author: github_actions
-#        message: 'Update coverage badges [skip ci]'
-#        add: '.github/badges/*.svg'
-#
-#    - name: Upload JaCoCo coverage report
-#      if: always()
-#      uses: actions/upload-artifact@v4
-#      with:
-#        name: jacoco-report
-#        path: target/site/jacoco/
-#
-#
-#
-#    - name: Commit badges
-#      uses: EndBug/add-and-commit@v9
-#      with:
-#        add: '.github/badges/*.svg'
-#        message: 'Update coverage badges [skip ci]'
+    - name: Commit and push coverage badges
+      uses: EndBug/add-and-commit@v9
+      with:
+        default_author: github_actions
+        message: 'Update coverage badges [skip ci]'
+        add: '.github/badges/*.svg'
 
 
 
